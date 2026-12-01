@@ -1,0 +1,382 @@
+---
+title: "Tema 4: Scrum"
+description: Origen, roles, artefactos, eventos, gráficos Burn-down y Burn-up, estimación tradicional (COCOMO y Puntos de Función) frente a estimación ágil (Puntos de Historia y Planning Poker), Epics y escalado con SAFe, LeSS y Nexus.
+---
+
+import { ShowcaseProfile } from 'starlight-showcases';
+
+> Scrum es un marco de trabajo ágil que nos permite centrarnos en ofrecer el mayor valor posible al negocio en el menor tiempo, inspeccionando software real funcionando de forma rápida y frecuente.
+
+## 1. Origen, Contexto y Características
+
+### De la carrera de relevos al rugby
+
+El término **Scrum** proviene de la **melé** del rugby (*«a way of starting play again in which players from each team come together and try to get control of the ball by pushing against each other and using their feet when the ball is thrown in between them»*, *Merriam-Webster*).
+
+Su aplicación al desarrollo de productos nace del célebre artículo de **Takeuchi y Nonaka** en *Harvard Business Review*:
+
+> *"Bajo un enfoque de 'carrera de relevos' en el desarrollo de productos, una fase pasa el testigo a la siguiente, lo que puede entrar en conflicto con los objetivos de máxima velocidad y flexibilidad. En su lugar, un enfoque holístico o estilo 'rugby', donde un equipo intenta correr como una unidad pasando la pelota hacia adelante y hacia atrás, puede servir mejor a los actuales requisitos competitivos."*
+
+### Scrum en 100 palabras
+
+- Scrum es un proceso ágil que nos permite centrarnos en ofrecer el mayor valor posible al negocio en el menor tiempo.
+- Nos permite rápida y frecuentemente inspeccionar software real de trabajo.
+- El negocio fija las prioridades y los equipos se auto-organizan para determinar la mejor manera de entregar las funcionalidades de prioridad más alta.
+- Cada dos semanas o un mes, cualquiera puede ver el software real funcionando y decidir si liberarlo o seguir evolucionándolo en otro sprint.
+
+### Hitos históricos y alcance
+
+- **Jeff Sutherland**: primeros Scrums en **Easel Corp** en **1993**; posteriormente lo escaló en **IDX (GE Healthcare)** con 500 personas.
+- **Ken Schwaber**: desde *ADM (Advanced Development Methods)*, presenta Scrum junto con Sutherland en **OOPSLA'95**.
+- **Ken Schwaber y Mike Cohn**: fundan la **Scrum Alliance** en **2002** (inicialmente dentro de la Agile Alliance).
+- **Mike Beedle**: patrones Scrum en **PLOP'04** (*Pattern Languages of Programs Conference*).
+
+Scrum cubre toda la **escala Cockburn** y se utiliza en empresas como Microsoft, Google, Amazon, Yahoo, Facebook, Electronic Arts, NASA, BBVA, Banco Santander, Telefónica, Repsol, Philips, Siemens, Nokia, Volkswagen, Intel o Salesforce. Se ha aplicado en software comercial, desarrollos internos, desarrollos bajo contrato o presupuesto cerrado, aplicaciones financieras, certificadas ISO 9001, sistemas embebidos, requisitos 7x24, sistemas críticos médicos (FDA), satélites, defensa (*Joint Strike Fighter*), videojuegos, web y móvil.
+
+### Principales características
+
+- **Equipos auto-organizados** y multifuncionales.
+- El producto progresa en una serie de **Sprints** de duración semanal o mensual (*timeboxed*).
+- Los requisitos se capturan como elementos de una lista llamada **Product Backlog**.
+- **No existen prácticas de ingeniería prescritas**: emplea normas generativas para crear un entorno ágil, sin imponer cómo programar o testear.
+
+```mermaid
+flowchart LR
+    PB["Product Backlog (PO prioriza)"] --> SP["Sprint Planning (Qué + Cómo)"]
+    SP --> SB["Sprint Backlog (Equipo desglosa)"]
+    SB --> S["Sprint (1 a 4 semanas)"]
+    S --> DS["Daily Scrum (max 15 min)"]
+    DS --> S
+    S --> INC["Incremento terminado"]
+    INC --> SR["Sprint Review (inspeccionar producto)"]
+    SR --> RET["Sprint Retrospective (mejorar proceso)"]
+    RET -->|"Siguiente ciclo"| SP
+```
+
+## 2. Roles en Scrum
+
+### La historia de la gallina y el cerdo (contexto histórico)
+
+En los primeros materiales de Scrum se contaba la fábula de la gallina y el cerdo que quieren abrir un restaurante de huevos con jamón (*«tú aportarías los huevos, pero yo tendría que dar mi vida para aportar el jamón»*) para distinguir entre **participar (*involved*)** y **comprometerse (*committed*)**:
+
+- **Los «cerdos»**: el **Equipo Scrum** (Product Owner, Scrum Master y desarrolladores), que asumen responsabilidades irreversibles sobre el producto y el trabajo.
+- **Las «gallinas»**: otros interesados (usuarios, negocio), que aportan necesidades y feedback.
+
+:::note[Retirada de la metáfora en 2011]
+La metáfora tenía límites claros: los interesados externos también pueden estar muy comprometidos y verse afectados por el resultado. Por ello **fue retirada de la Guía Scrum en 2011**. Lo que sí conservamos es la idea de **responsabilidades claras y colaboración entre todas las partes**.
+:::
+
+**Ejemplo aplicado (tienda en línea)**:
+- *Usuarios y negocio*: detectan que muchos compradores abandonan el carrito y proponen simplificar el pago.
+- *Product Owner*: valora esa necesidad frente a otras y decide su orden en el Product Backlog.
+- *Desarrolladores*: planifican cómo construir y probar la mejora.
+- *Scrum Master*: ayuda a mejorar la eficacia del equipo y elimina impedimentos.
+- *Colaboración*: equipo e interesados revisan el resultado y las posibles mejoras.
+
+### Propietario del Producto (*Product Owner*, PO)
+
+- Es quien toma las decisiones del cliente; su responsabilidad es **maximizar el valor del producto**.
+- Para simplificar la comunicación y toma de decisiones, **debe recaer en una única persona**. Si el cliente es una organización, internamente puede organizarse como quiera, pero al equipo se integra una sola persona con conocimiento suficiente del producto y atribuciones reales para decidir.
+- Decide en última instancia cómo será el resultado final, qué entra y qué sale de la pila del producto y en qué orden se construyen los incrementos.
+- Conoce el plan del producto, las posibilidades, el plan de inversión y el **retorno esperado de la inversión (ROI)**, responsabilizándose de fechas y funcionalidades de las versiones.
+- **Quién asume el rol**: en desarrollos internos de empresa suele ser el *product manager* o responsable de marketing; en desarrollos para clientes externos, el responsable de adquisición del cliente.
+- Puede **delegar** tareas en el equipo o en alguien de confianza, pero **la responsabilidad siempre es suya**.
+
+### Equipo de Desarrollo
+
+Lo forman los profesionales que construyen el incremento de cada Sprint.
+
+- **Tamaño recomendado**: entre **4 y 8 personas** (sin contar ni al PO ni al SM). Más allá de 8 resulta difícil mantener comunicación directa.
+- **Two-Pizza Team (4–8 / 5–9 miembros)**:
+  1. Se vaguea menos (menor holgazanería social).
+  2. Fomenta interacciones constructivas.
+  3. Menos tiempo invertido en coordinación.
+  4. Nadie puede ocultarse en segundo plano.
+  5. Los equipos pequeños suelen ser más satisfactorios para sus miembros.
+  6. Evita la sobre-especialización: todos tienden a asumir múltiples roles y responsabilidades.
+- **Multifuncional y solidario**: no es un grupo aislado de arquitecto, analista, programadores y testers, sino un equipo multifuncional donde todos comparten la responsabilidad del incremento en conjunto (aunque haya especialistas en áreas concretas).
+
+#### Grupo de trabajo frente a Equipo Scrum
+
+| Aspecto | Grupo de trabajo | Equipo Scrum |
+| --- | --- | --- |
+| **Asignación** | Un jefe delimita, asigna y coordina tareas individuales (p. ej., operarios de una cadena). | Los propios miembros se **auto-organizan**, dividen y asumen las tareas. |
+| **Responsabilidad** | Cada uno responde solo por su trabajo. | El equipo responde **en conjunto** con espíritu de colaboración y propósito común. |
+| **Propiedades clave** | Proceso pautado externamente. | Todos conocen y comprenden la visión del PO, participan en las decisiones, respetan las opiniones de todos, colaboran con el PO en el backlog y dominan el modelo Scrum. |
+
+### Scrum Master (SM)
+
+Es el responsable del cumplimiento de las reglas de Scrum, asegurando que se entienden en la organización y se trabaja conforme a ellas. Actúa mediante **liderazgo servil (*servant leadership*)** al servicio del equipo y del PO.
+
+**Qué proporciona**:
+1. Asesoría y formación al equipo para trabajar de forma auto-organizada y con responsabilidad compartida.
+2. Revisión y validación de la pila del producto (requisitos).
+3. Moderación de las reuniones.
+4. Resolución de impedimentos que entorpezcan el Sprint.
+5. Gestión de las dinámicas de grupo dentro del equipo.
+6. Configuración, diseño y mejora continua de las prácticas Scrum en la organización.
+7. Velar por el respeto de la organización y los implicados hacia las pautas de tiempos y formas de Scrum.
+
+:::tip[Evolución del Scrum Master]
+Al crecer la madurez y fluidez de la organización hacia un Scrum más pragmático, **puede llegar a eliminarse el rol de Scrum Master** cuando todas estas responsabilidades ya estén institucionalizadas en la empresa.
+:::
+
+## 3. Artefactos de Scrum
+
+Los artefactos principales del marco son: **Product Backlog**, **Sprint**, **Sprint Backlog**, **Incremento** y **Definition of Done (DoD)**.
+
+### Historias de Usuario (HU)
+
+Técnica para capturar requisitos desde la perspectiva del usuario final de forma corta y sin detalles técnicos.
+
+> **Formato**: *"Como `[rol del usuario]`, quiero `[acción]` para `[beneficio]`."*
+
+**Ejemplos reales**:
+- *"Como administrador, quiero dar de alta nuevos elementos en el catálogo, clasificados por categoría, para que los usuarios puedan seleccionarlos."*
+- *"Como responsable de un equipo, quiero descargar la actividad de sus miembros en formato CSV para analizar su evolución."*
+
+**Cuatro características esenciales**:
+1. **Concreta**: funcionalidad clara.
+2. **Con valor**: aporta valor real al cliente o producto.
+3. **Negociable**: no es un contrato cerrado; puede cambiar con feedback.
+4. **Testable**: verificable mediante pruebas claras.
+
+### Product Backlog (Pila del Producto)
+
+Inventario vivo y priorizado de funcionalidades, mejoras, tecnología y corrección de errores que deben incorporarse al producto. No es estático: crece y cambia continuamente ante nuevos descubrimientos.
+
+- **Arranque**: basta con una **visión compartida del objetivo de negocio** (en cualquier formato: presentación informal, informe de marketing...) y elementos suficientes para el primer Sprint, elaborados típicamente mediante *brainstorming* o exploración tipo XP.
+- **Tres propiedades**: **simple** (conciso y claro), **estimado** (en puntos de historia u horas) y **priorizado** por el PO según valor/necesidad.
+- **Detalle proporcional a la prioridad**: los elementos más prioritarios tienen mayor detalle para poder dividirse en tareas en un Sprint. Los que ya están suficientemente detallados y estimados se denominan **preparados (*ready* / *actionable*)**.
+- **Preparación (*Grooming* / Refinamiento)**: actividades continuas y colaborativas de priorización, detalle y estimación entre el PO y el equipo. **No debe consumir más del 10 % de la capacidad de trabajo del equipo**, y la estimación recae en quienes previsiblemente harán el trabajo.
+
+#### Formato y campos recomendados (sin rigidez)
+
+Se prefiere la comunicación verbal o visualización directa sobre el documento rígido. En formato lista:
+
+| Campos mínimos recomendados | Campos opcionales útiles |
+| --- | --- |
+| Identificador único | Observaciones |
+| Descripción (historia de usuario) | Criterio de validación |
+| Campo o sistema de priorización | Persona asignada |
+| Estimación del esfuerzo necesario | Nº de Sprint y módulo del sistema |
+
+### Sprint Backlog (Pila del Sprint)
+
+Lista de historias de usuario seleccionadas para un Sprint, desglosadas en **tareas** concretas (cada tarea registra descripción breve, persona asignada y esfuerzo pendiente).
+
+- **Por qué desglosar en tareas**:
+  1. **Mejor seguimiento**: detalla qué hace falta para completar cada HU.
+  2. **Facilita la estimación**: las tareas pequeñas son más fáciles de estimar que historias completas.
+  3. **Transparencia**: visibiliza el progreso diario y ayuda a gestionar imprevistos.
+- **Condiciones clave**:
+  - La realiza conjuntamente todo el equipo.
+  - Cubre todas las tareas necesarias para el objetivo del Sprint.
+  - **Solo el equipo puede modificarla durante el Sprint.**
+  - Las tareas de **más de un día** deben dividirse en otras más pequeñas.
+  - Es visible para todos (tablero físico/pared o herramienta como Jira, Trello, Azure DevOps, Monday.com, Redmine) y sirve para actualizar a diario los tiempos pendientes y dibujar el **burn-down chart**.
+
+### Incremento y Sprint
+
+- **Sprint**: ciclo *timeboxed* en el que se construye cada incremento; lo habitual es que dure **no menos de 1 semana ni más de 1 mes**. Cada Sprint produce un Incremento.
+- **Incremento**: parte del producto producida en un Sprint, **completamente terminada, probada, integrada y operativa**, lista para entregar al cliente.
+  - **No cuentan como incremento**: prototipos, módulos sin integrar o partes pendientes de pruebas. Las entradas de la pila son funcionalidades entregables, no trabajos internos aislados (como "diseño de BD").
+  - Si el proyecto exige documentación o validación/verificación formal con terceros, **debe completarse dentro del mismo incremento**, nunca dejarse como un incremento aparte.
+  - **Única excepción**: en el **primer Sprint** puede haber objetivos de contrastar plataforma o diseño mediante prototipos técnicos.
+- **Dos tácticas de avance**:
+  - **Incremento iterativo**: avance basado en "pulsos de tiempo" o *timeboxing* (Sprints).
+  - **Incremento continuo**: entrega continua de funcionalidades al ritmo que se producen, manteniendo flujo continuo sin tiempos muertos ni cuellos de botella.
+
+## 4. Gestión de Tiempos, Seguimiento y Estimación
+
+### Timeboxing y Ley de Parkinson
+
+Dividir el trabajo en marcos temporales fijos combate la **Ley de Parkinson**:
+
+> *"Work expands so as to fill the time available for its completion."* (El trabajo tiende a expandirse hasta llenar todo el tiempo disponible).
+
+Combate la procrastinación e incrementa la eficiencia al forzar el foco en lo importante. Exige: **objetivos claros**, **reducción de interrupciones** y **retroalimentación constante**.
+
+### Gráficos de seguimiento: Burn-down vs. Burn-up
+
+| Gráfico | Eje X | Eje Y | Qué muestra y quién lo usa |
+| --- | --- | --- | --- |
+| **Sprint Burn-down** | Días del Sprint | Trabajo **pendiente** | Actualizado a diario por el equipo para detectar desviaciones tempranas sobre la previsión del Sprint. |
+| **Project Burn-down** | Sprints | Trabajo **total restante** | Refleja el progreso acumulado de todo el proyecto sprint a sprint. |
+| **Burn-up** | Sprints | Trabajo **completado** frente al objetivo total | Herramienta propia del **Product Owner**; muestra el avance en positivo (puntos, tareas o funcionalidades) y proyecta la fecha según la velocidad del equipo, visibilizando además cambios de alcance. |
+
+### Estimación tradicional: COCOMO y Puntos de Función
+
+Durante décadas se estimó con modelos paramétricos calibrados sobre proyectos pasados, siendo **COCOMO** (*COnstructive COst MOdel*, Boehm 1981; **COCOMO II**, 2001) la referencia: COCOMO I asumía cascada; COCOMO II admite distintas metodologías.
+
+Para estimar líneas de código antes de programar se usan los **Puntos de Función (FP)** contando 5 parámetros ponderados por complejidad:
+
+| Parámetro | Sencillo | Promedio | Complejo |
+| --- | --- | --- | --- |
+| Entradas de usuario (*user inputs*) | 3 | 4 | 6 |
+| Salidas para usuario (*user outputs*) | 4 | 5 | 7 |
+| Consultas de usuario (*user inquiries*) | 3 | 4 | 6 |
+| Ficheros (*files*) | 7 | 10 | 15 |
+| Interfaces externas (*external interfaces*) | 5 | 7 | 10 |
+
+El conteo se corrige mediante **14 características técnicas** ($F_i$, puntuadas de $0$ irrelevante a $5$ crítica: red, tiempo real, complejidad lógica, reusabilidad...), generando una ventana de $\pm 35\%$:
+
+$$
+FP = \text{conteo total} \times \left[ 0.65 + 0.01 \times \sum_{i=1}^{14} F_i \right]
+$$
+
+| Suma $\sum F_i$ | Valor del corchete | Efecto sobre el conteo |
+| --- | --- | --- |
+| `0` (nada exigente) | `0.65` | $-35\%$ |
+| `35` (término medio) | `1.00` | Sin cambio |
+| `70` (todo crítico) | `1.35` | $+35\%$ |
+
+**Ejemplo completo**: sistema con $12$ entradas, $8$ salidas, $10$ consultas, $5$ ficheros y $2$ interfaces externas (complejidad promedio) y $F_i = 2.5$ de media ($\sum F_i = 35$):
+- $\text{Conteo total} = 12\cdot 4 + 8\cdot 5 + 10\cdot 4 + 5\cdot 10 + 2\cdot 7 = 192$.
+- Ajuste $= 0.65 + 0.01\cdot 35 = 1 \Rightarrow FP = 192$.
+- Con un lenguaje de $50\text{ líneas/FP}$: $192 \times 50 = 9600\text{ LOC} = 9.6\text{ KLOC}$.
+- COCOMO básico (modo orgánico): $2.4 \cdot 9.6^{1.05} \approx 26\text{ personas-mes}$ y $2.5 \cdot 26^{0.38} \approx 9\text{ meses}$ ($\approx 3$ personas).
+
+**Costes, límites y vigencia de COCOMO II**:
+- Exige tener todo especificado antes de empezar (en el momento de **máxima incertidumbre**), responder 14 preguntas sobre un producto inexistente, fijar el lenguaje de antemano y cualquier cambio invalida el cálculo. Fuera de su muestra histórica aparenta una precisión irreal.
+- **No compite con la velocidad ágil**: COCOMO responde *¿cuánto costará el proyecto?* y la velocidad responde *¿cuánto cabe en el próximo sprint?*. COCOMO II sigue encajando en **precio cerrado** (licitaciones públicas), **requisitos congelados por normativa** (aeroespacial, dispositivos médicos) y **decisiones de cartera** cuando aún no hay equipo al que medir velocidad.
+
+### Estimación ágil: Velocidad, Tiempo Ideal y Puntos de Historia
+
+$$
+\text{Velocidad} = \frac{\text{Trabajo completado}}{\text{Tiempo empleado}} \qquad \qquad \text{Sprints restantes} = \frac{\text{Puntos pendientes}}{\text{Velocidad}}
+$$
+
+- **Tiempo real vs. tiempo ideal**: el **tiempo real** es el del calendario (jornada completa con reuniones, correos e interrupciones); el **tiempo ideal** es lo que costaría una tarea dedicándose solo a ella sin interrupciones. Una jornada de $8\text{ h}$ reales rinde bastante menos de $8\text{ h}$ ideales. El tiempo ideal expresa tamaño, no fecha, y sigue siendo personal (1 día para quien conoce el código, 3 para quien no).
+- **Medición de lo hecho vs. lo pendiente**: lo ya completado es un hecho observable; lo que queda es incierto. Medir el producto (LOC, FP) es demasiado pesado para el ritmo ágil y medir tiempo depende de quién ejecute; por eso se estima en **Puntos de Historia (PH)** y se traduce a tiempo con la **velocidad observada**.
+- **Puntos de Historia**: medida **relativa y sin unidades** (resume volumen, complejidad e incertidumbre) que solo significa algo dentro de un mismo equipo. Ejemplo comparativo: crear perfil de usuario ($2$ puntos), estadísticas de uso ($8$ puntos), módulo avanzado de informes con filtros y exportación ($15$ puntos). No se busca precisión historia a historia, sino **consistencia** para que los errores se compensen.
+
+:::caution[Regla del ancla temporal]
+En los primeros sprints se suele fijar un ancla provisional ($1\text{ punto} \approx 1\text{ hora ideal}$ o una historia pequeña de referencia). **Tras 2 o 3 sprints**, cuando ya hay historias terminadas y velocidad real, **el ancla temporal debe abandonarse** y estimar solo por comparación con lo ya hecho; si no, los puntos se convierten en horas encubiertas y acaban leyéndose como promesas de plazo.
+:::
+
+### Planning Poker
+
+Técnica de estimación por consenso (variación de *Wideband Delphi*, descrita por **James Grenning en 2002** y popularizada por **Mike Cohn** en *Agile Estimating and Planning*).
+
+- **Barajas**: Fibonacci con cero (`0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89`) o baraja comercial (`0, 1/2, 1, 2, 3, 5, 8, 13, 20, 40, 100`, más `?` para desconocimiento e `∞` para tarea inabarcable).
+- **Por qué Fibonacci**:
+  1. **Crecimiento no lineal**: refleja que la incertidumbre crece con el tamaño ($5\rightarrow 8$ frente a $13\rightarrow 21$).
+  2. **Evita debates excesivos**: los saltos obligan a discutir solo cuando hay diferencias reales de percepción.
+  3. **Facilita la priorización/división**: delata historias enormes (13, 21+) que conviene partir.
+- **Dinámica paso a paso**:
+  1. Un moderador (que **no juega**) preside la reunión apoyado por el Gestor del Proyecto.
+  2. Quien mejor conoce la historia la presenta; el equipo pregunta para aclarar supuestos y riesgos (el gestor anota el resumen).
+  3. Cada estimador coloca una carta **boca abajo** (sin decir números en voz alta durante el debate).
+  4. Todo el mundo muestra su carta **simultáneamente**.
+  5. Quienes tienen las estimaciones **más alta y más baja** disponen de un tiempo para justificar su criterio y se abre discusión.
+  6. Se repite hasta lograr **consenso** (quien probablemente implemente el entregable tiene mayor peso en el voto).
+  7. Puede usarse un **reloj de arena** para cortar debates largos y lanzar otra ronda.
+
+## 5. Eventos (Reuniones) de Scrum
+
+### Sprint Planning (Planificación del Sprint)
+
+Marca el inicio del Sprint y define **qué** se entregará y **cómo** se construirá.
+
+- **Precondiciones**: recursos disponibles claros, elementos prioritarios en estado *ready* y conocimiento suficiente de negocio y tecnología.
+- **Entradas**: Product Backlog, producto desarrollado hasta la fecha (salvo primer Sprint), velocidad del último Sprint y condiciones de negocio/tecnología.
+- **Resultados**: Sprint Backlog, duración del Sprint, fecha de la Review y **Objetivo del Sprint**.
+- **Dos partes**:
+  - *Primera parte (Qué)*: el PO expone prioridades y cambios recientes; el equipo pregunta, propone alternativas y se define el **Objetivo del Sprint** (una frase que resume el valor a entregar).
+  - *Segunda parte (Cómo)*: reunión técnica del equipo (PO resuelve dudas, SM modera) para desglosar funcionalidades en tareas considerando diseño y arquitectura, estimarlas y autoasignarse las de los primeros días equilibrando carga e intereses.
+- **Qué debe asegurar el Scrum Master**: celebrar la reunión antes de cada Sprint, verificar un backlog preparado por el PO, facilitar el diálogo, asegurar acuerdo sobre el incremento, ayudar a entender la visión de negocio, verificar descomposición/estimación realistas (incluyendo análisis/apoyo) y garantizar que quedan fijados objetivamente los elementos seleccionados, el objetivo, la pila del sprint estimada, la duración y la fecha de revisión.
+
+### Daily Scrum (Reunión Diaria)
+
+- **Duración**: máximo **15 minutos**, todos los días, a la **misma hora y en el mismo lugar** (de pie para mantenerla breve).
+- **Tres preguntas habituales**: *¿Qué hice ayer? ¿Qué haré hoy? ¿Hay algún obstáculo que me impida avanzar?*
+- **Naturaleza**: **no es una reunión de reporte de estado** para el PO o el SM, sino una reunión técnica de coordinación y autoajuste del equipo. Externos solo participan si el equipo los requiere para desbloquear algo.
+- **Beneficios**: promueve responsabilidad individual y colectiva, fomenta adaptación temprana ante impedimentos, mantiene foco en el objetivo a corto plazo, permite reajustar el plan a diario y evita largas reuniones de estado.
+
+### Sprint Review (Revisión del Sprint)
+
+- **Duración**: máximo **4 horas** para sprints largos (**1 hora** para sprints cortos).
+- **Precondiciones**: Sprint concluido; asisten todo el equipo, PO, SM e interesados que lo deseen (también otros ingenieros de la empresa).
+- **Entrada y Resultados**: Incremento finalizado $\rightarrow$ feedback real para mejorar la visión del producto y convocatoria de la siguiente Sprint Planning.
+- **Reglas**: es **informal** (**están prohibidas las presentaciones gráficas** con diapositivas); su misión no es criticar ni tomar decisiones cerradas, sino demostrar software funcionando.
+- **Pasos recomendados**: exponer objetivo y lista de funcionalidades previstas/desarrolladas $\rightarrow$ introducir y demostrar el incremento funcionando $\rightarrow$ turno de preguntas y sugerencias $\rightarrow$ el SM cierra la fecha de la siguiente planificación.
+
+### Backlog Grooming (Refinamiento)
+
+Reunión opcional (timebox habitual de **1 a 2 horas**) entre PO y equipo con cuatro actividades posibles: incorporar nuevas historias, dividir historias demasiado grandes, replantear historias ya definidas y estimarlas.
+
+### Sprint Retrospective (Retrospectiva del Sprint)
+
+Se celebra al final del Sprint, **después de la Sprint Review** (no confundirlas: la Review inspecciona el **producto**; la Retrospective inspecciona el **proceso**). Participan SM, PO, equipo e interesados según el caso.
+
+- **Tres preguntas**: *¿Qué salió bien? ¿Qué no salió tan bien? ¿Qué haremos diferente en el próximo sprint?* Debe culminar con **acciones concretas** de mejora.
+- **Técnicas de facilitación**:
+  - **Start, Stop, Continue**: qué empezar, dejar de hacer o mantener.
+  - **Mad-Sad-Glad**: situaciones que causaron frustración, tristeza o satisfacción.
+  - **Timeline**: línea temporal del Sprint señalando picos y valles.
+  - **Estrella de mar**: cinco categorías (*seguir haciendo, hacer más, hacer menos, dejar de hacer, empezar a hacer*).
+  - **Barco**: **Viento a favor** (*boosters*), **Anclas** (*blockers*), **Meta/Isla** (objetivo final), **Tormentas** (riesgos futuros) y **Recursos/Boyas de salvamento** (ayudas externas).
+  - **Seis Sombreros para Pensar (Edward de Bono)**:
+    - **Azul**: objetivos de la reunión y moderación en la pizarra.
+    - **Blanco**: información y hechos objetivos ocurridos.
+    - **Amarillo**: aspectos positivos.
+    - **Negro**: aspectos negativos y riesgos.
+    - **Verde**: propuestas creativas para solucionar problemas y aportar valor.
+    - **Rojo**: emociones, intuiciones o un par de ideas rápidas de cada participante.
+
+## 6. Cuestiones de Tamaño: Epics y Escalado de Scrum
+
+### Epics
+
+Un **Epic** es una gran historia de usuario que abarca varios sprints y no cabe en un único ciclo (por ejemplo, *"Gestión de contenidos"*). Se descompone en sub-historias manejables y con valor propio (*"crear contenido"*, *"listar mis contenidos"*, *"eliminar contenido"*). Aporta **enfoque estratégico**, **priorización flexible**, **planificación a largo plazo** y **adaptación continua**.
+
+### Por qué escalar y Frameworks principales
+
+Scrum rinde mejor con equipos de **3 a 9 personas**. Cuando un proyecto requiere más gente hay tres marcos principales:
+
+| Framework | Cómo escala | Ejemplo / Clave |
+| --- | --- | --- |
+| **SAFe** (*Scaled Agile Framework*) | Agrupa **5–12 equipos Scrum** en *Agile Release Trains* (**ARTs**) sincronizados. | Gran empresa lanzando incrementos integrados cada **8–12 semanas**. |
+| **LeSS** (*Large-Scale Scrum*) | Mantiene máxima simplicidad: **1 único backlog** y **1 único Product Owner** para todos. | Startup con varios equipos sincronizados mediante reuniones conjuntas sin añadir roles extra. |
+| **Nexus** | Extensión ligera de **Ken Schwaber** (Scrum.org) para **3 a 9 equipos** sobre un único producto. | Plataforma *e-commerce* (equipos de pago, catálogo, analítica). Lema: ***"Integration over coordination"***. |
+
+### Profundizando en Nexus
+
+Resuelve los problemas de múltiples equipos (dependencias técnicas, integraciones tardías con conflictos y trabajo duplicado) evitando el **"Scrum en silos"**:
+
+- **Roles**: 3 a 9 equipos Scrum (cada uno con PO, SM y Developers) + **Nexus Integration Team (NIT)** (puede incluir PO, SM y devs enfocados en integración; **no mandan** sobre los equipos, facilitan y eliminan dependencias).
+- **Artefactos**: *Nexus Product Backlog* (lista única), *Refined Nexus Sprint Backlog* (refinamiento conjunto identificando dependencias) e *Integrated Increment* (un **único entregable integrado** al final del Sprint).
+- **Eventos**: *Nexus Sprint Planning* (alinea objetivos y orden ante dependencias), *Nexus Daily Scrum* (representantes centrados en bloqueos e integración, no en tareas individuales), *Nexus Sprint Review* (muestra el incremento único integrado) y *Nexus Retrospective* (primero reflexión conjunta a nivel Nexus y después retrospectiva individual por equipo).
+
+```mermaid
+flowchart TB
+    NPB["Nexus Product Backlog (único)"] --> NSP["Nexus Sprint Planning"]
+    NSP --> E1["Equipos Scrum (3 a 9 equipos)"]
+    NIT["Nexus Integration Team (NIT)"] -.->|"Facilita e integra"| E1
+    E1 --> NDS["Nexus Daily Scrum (bloqueos e integración)"]
+    NDS --> E1
+    E1 --> II["Integrated Increment (único)"]
+    II --> NSR["Nexus Sprint Review"]
+    NSR --> NRET["Nexus Retrospective + Retros individuales"]
+```
+
+## Resumen rápido para repasar
+
+- **Origen**: estilo rugby (Takeuchi y Nonaka) frente a carrera de relevos; **no prescribe prácticas de ingeniería**.
+- **Roles**: PO (1 persona, valor/orden del backlog, no delega responsabilidad), Equipo (4–8 / Two-Pizza, auto-organizado, responsabilidad compartida) y SM (liderazgo servil).
+- **Artefactos**: Product Backlog (grooming $\le 10\%$), Sprint Backlog (solo lo modifica el equipo; tareas $\le 1$ día), Incremento (entregable; documentación incluida dentro).
+- **Estimación**: COCOMO/FP (predictivo, 14 $F_i$ dan $\pm 35\%$) vs. Puntos de Historia + Velocidad + Planning Poker (Fibonacci no lineal; abandonar ancla temporal tras 2–3 sprints).
+- **Eventos**: Planning (qué + cómo), Daily (15 min, equipo, no reporte), Review (máx. 4 h, prohibidas diapositivas, producto) y Retrospective (después de Review, proceso; recordar Barco y Seis Sombreros).
+- **Escalado**: SAFe (ARTs), LeSS (1 backlog, 1 PO) y Nexus (3–9 equipos, NIT, *Integration over coordination*).
+
+<ShowcaseProfile
+  entries={[
+    {
+      name: 'Xabi',
+      picture: 'https://avatars.githubusercontent.com/u/114141049?v=4',
+      href: 'https://github.com/Xabiguitian',
+      description: '© 2026 licensed under CC BY 4.0',
+    },
+  ]}
+/>

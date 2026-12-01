@@ -1,0 +1,202 @@
+---
+title: "Tema 4: Automatización de la Construcción (Build Automation)"
+description: El build reproducible como programa, Maven (GAV, estructura, padre/módulos, 3 ciclos de vida, plugins, scopes, arquetipos), seguridad y resolución de dependencias (Maven vs npm, lockfiles), Gradle y comparativa completa.
+---
+
+import { ShowcaseProfile } from 'starlight-showcases';
+
+> *"Funciona en mi máquina"* no es una excusa: es un informe de bug sobre el build. Si algo no está en la definición del build, no existe.
+
+## 1. Por qué automatizar el Build
+
+Entre el código fuente y lo que ejecuta el usuario hay cuatro tareas fijas: **resolver dependencias**, **compilar**, **ejecutar pruebas** y **empaquetar** (y después publicar/desplegar). Automatizarlas convierte el build en un **programa repetible, inspeccionable y revisable** en el repositorio.
+
+La prueba real de un build no es que funcione en tu portátil, sino que **sobreviva en una máquina con solo un JDK, un clon del repo y ningún humano**: sin pasos manuales, sin versiones flotantes, sin clics en el IDE.
+
+### El mismo modelo en todas las herramientas
+
+| Concepto | Maven | npm / pnpm |
+| --- | --- | --- |
+| Archivo de build | `pom.xml` | `package.json` |
+| Unidad de dependencia | Artefacto (`group:artifact:version`) | Paquete (`name@version`) |
+| Registro remoto | Maven Central | npm registry |
+| Caché local | `~/.m2/repository` | `node_modules` (o store compartido en `pnpm`) |
+| Comando principal | `mvn verify` | `npm run build` |
+| Versiones fijadas | Versiones exactas en el POM | `package-lock.json` / `pnpm-lock.yaml` |
+
+## 2. Maven
+
+Maven (Apache Foundation, `3.9.16`) apuesta por **convención sobre configuración**: el `pom.xml` describe el proyecto y Maven deduce el build. Su rigidez es la razón por la que cualquier desarrollador Java entiende un proyecto Maven en un minuto.
+
+### Coordenadas GAV y estructura estándar
+
+```xml
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>es.udc.fi.dc</groupId>        <!-- organización (dominio invertido) -->
+  <artifactId>travel-planner</artifactId> <!-- nombre del artefacto -->
+  <version>1.0.0-SNAPSHOT</version>       <!-- major.minor.patch -->
+  <packaging>jar</packaging>              <!-- jar (defecto), war, pom, ear -->
+  <name>Travel Planner</name>
+</project>
+```
+
+- **`-SNAPSHOT`**: versión móvil que Maven recomprueba; **una versión release (`1.0.0`) es inmutable** (en Central nunca se sobrescribe ni se borra).
+- **Estructura fija** (no configurable en la práctica):
+  - `src/main/java` (producción), `src/main/resources` (configuración), `src/main/webapp` (si `war`).
+  - `src/test/java` (tests en árbol espejo para compartir paquete), `src/test/resources`.
+  - `target/` (todo lo generado; va en `.gitignore`).
+
+### POM Padre y Módulos (Agregador)
+
+```xml
+<!-- Heredar configuración (no repetir) -->
+<parent>
+  <groupId>org.springframework.boot</groupId>
+  <artifactId>spring-boot-starter-parent</artifactId>
+  <version>4.1.0</version>
+</parent>
+
+<!-- Construir varios módulos juntos en orden de dependencias -->
+<packaging>pom</packaging>
+<modules>
+  <module>travel-model</module>
+  <module>travel-service</module>
+  <module>travel-web</module>
+</modules>
+```
+
+`<parent>` sirve para heredar versiones, plugins y propiedades; `<modules>` sirve para orquestar varios artefactos con un único `mvn verify` en la raíz (un POM puede ser uno, el otro o ambos). Divide en módulos solo cuando una parte pueda liberarse por separado.
+
+### Ciclos de vida, Fases, Goals y Plugins
+
+Maven tiene **3 ciclos de vida**: `clean` (`pre-clean`, `clean`, `post-clean`), `site` (`pre-site`, `site`, `post-site`, `site-deploy`) y `default` (**23 fases** en orden; pedir una ejecuta todas las anteriores):
+
+```mermaid
+flowchart LR
+    V["validate"] --> C["compile"]
+    C --> T["test (unitarias)"]
+    T --> P["package (.jar / .war)"]
+    P --> VER["verify (integración)"]
+    VER --> I["install (~/.m2)"]
+    I --> D["deploy (remoto)"]
+```
+
+*(Fases completas de `default`: `validate`, `initialize`, `generate-sources`, `process-sources`, `generate-resources`, `process-resources`, `compile`, `process-classes`, `generate-test-sources`, `process-test-sources`, `generate-test-resources`, `process-test-resources`, `test-compile`, `process-test-classes`, `test`, `prepare-package`, `package`, `pre-integration-test`, `integration-test`, `post-integration-test`, `verify`, `install`, `deploy`.)*
+
+- **Fases frente a Goals**: una **fase** (p. ej. `test`) es solo un momento; el trabajo lo ejecutan **goals** de **plugins** (p. ej. `surefire:test` de `maven-surefire-plugin`). `mvn surefire:test` ejecuta solo el goal; `mvn test` ejecuta la fase y todo lo previo.
+
+| Plugin | Fase habitual | Qué hace |
+| --- | --- | --- |
+| `compiler` | `compile` | Compila Java (donde se fija el nivel de lenguaje). |
+| `surefire` | `test` | Ejecuta tests unitarios; escribe `target/surefire-reports`. |
+| `failsafe` | `integration-test` / `verify` | Ejecuta tests `*IT`; falla el build en `verify`. |
+| `jar` / `war` / `spring-boot` | `package` | Empaqueta (y reempaqueta JAR ejecutable). |
+| `install` / `deploy` | `install` / `deploy` | Publica en `~/.m2` local o repositorio remoto. |
+| `clean` | `clean` | Vacía `target/`. |
+| `jacoco` | `test`, `verify` | Mide cobertura de tests. |
+| `sonar` | Invocado directo | Envía análisis a SonarQube. |
+| `frontend` | `generate-resources` | Ejecuta `npm`/`pnpm` desde Maven para React. |
+| `versions` / `dependency` | Invocados directo | Actualizaciones, `dependency:tree`, `analyze`, `go-offline`. |
+
+### Repositorios, Scopes, Propiedades, Perfiles y Arquetipos
+
+- **Resolución de artefactos**: 1) caché local `~/.m2/repository`, 2) *mirror/proxy* corporativo, 3) **Maven Central**. `mvn install` mete artefactos en tu `~/.m2` local (causa nº 1 de builds que solo funcionan en tu portátil).
+- **Scopes** en `<dependencies>`: `compile` (defecto: en todas partes y transitivo), `provided` (para compilar, lo aporta el contenedor), `runtime` (solo en ejecución, p. ej. driver JDBC) y `test` (solo en tests y **nunca transitivo**).
+
+```xml
+<properties>
+  <java.version>21</java.version>
+  <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+  <testcontainers.version>1.21.0</testcontainers.version>
+</properties>
+
+<build>
+  <plugins>
+    <plugin>
+      <groupId>...</groupId><artifactId>...</artifactId><version>...</version>
+      <executions>
+        <execution><phase>verify</phase><goals><goal>check</goal></goals></execution>
+      </executions>
+    </plugin>
+  </plugins>
+</build>
+```
+
+- **Perfiles (`<profiles>`)**: permiten variar el build por entorno (`mvn -Pci verify`), pero cada perfil es una ruta que no pruebas en local (2 son útiles; 6 vuelven el build opaco). **Nunca pongas secretos en el `pom.xml`**: van en `~/.m2/settings.xml` o en la CI.
+- **Arquetipos**: plantillas iniciales (`mvn archetype:generate -DarchetypeGroupId=...` o `mvn archetype:create-from-project`). Tras generarse, el código es tuyo y nada lo actualiza.
+- **Comando clave de diagnóstico**: `mvn help:effective-pom` imprime el POM real resultante tras herencia, plugins y perfiles.
+
+## 3. Dependencias y Seguridad de Cadena de Suministro
+
+Declarar una dependencia es **ejecutar código de terceros** (y de cientos/miles de dependencias transitivas) en tu máquina y en el servidor de CI.
+
+### Cómo eligen versión Maven y npm
+
+- **Maven**: un único *classpath* plano; **gana la definición más cercana** a la raíz del grafo (p. ej., `A → E → D 1.0` gana frente a `A → B → C → D 2.0` aunque `1.0` sea más vieja; empates por orden en el POM). `<dependencyManagement>` (como un **BOM**, p. ej. `spring-boot-starter-parent`) anula esto y fija la versión globalmente. Usa `mvn dependency:tree` para depurarlo.
+- **npm / pnpm**: usa **rangos** por defecto (`^19.2.0` permite *minor/patch*; `~4.17.21` permite *patch*; `"1.8.4"` es exacta) y **anida** copias distintas en `node_modules` si hay versiones incompatibles.
+- **Lockfile (`package-lock.json` / `pnpm-lock.yaml`)**: es la memoria exacta del build (versiones + checksums). **Súbelo al repo** y usa **`npm ci`** (`pnpm install --frozen-lockfile`) en clones limpios y en CI, **nunca** `npm install`. Maven no necesita lockfile salvo si dependes de `-SNAPSHOT` (prohibidos en releases).
+
+### Incidentes reales y defensas
+
+| Cuándo | Incidente | Cómo ocurrió |
+| --- | --- | --- |
+| **2016** | *left-pad* (11 líneas) | El autor lo despublicó; miles de builds fallaron esa tarde. |
+| **Sept. 2025** | *chalk*, *debug* (+16 paquetes) | *Phishing* 2FA a mantenedor; versiones *patch* con *wallet-drainer*. |
+| **Sept.–Nov. 2025** | *Shai-Hulud* (500+ paquetes) | Gusano en script de instalación robando tokens para republicarse. |
+| **Ago. 2026** | *keyv*, *flat-cache*, *cacheable* | Nueva variante del gusano ejecutándose antes de instalar. |
+
+**Defensas**: subir *lockfile* y usar `npm ci` (`--ignore-scripts` cuando se pueda); actualizar dependencias en Merge Requests conscientes (Dependabot/Renovate, `npm audit`, `mvn dependency-check:check`); menos dependencias; **2FA** en GitLab/GitHub/npm y *trusted publishing*; si un equipo instala algo comprometido, rotar todos sus tokens.
+
+## 4. Gradle y Comparativa Final de Comandos
+
+**Gradle** (`9.7.1`, DSL por defecto en Kotlin: `build.gradle.kts`) modela el build como un **grafo de tareas (DAG)** cacheado (más rápido y flexible, pero menos uniforme que Maven). Configuraciones: `implementation`, `api`, `compileOnly`, `runtimeOnly`, `testImplementation` (`compile` y `testCompile` están obsoletos desde Gradle 7).
+
+```kotlin
+// build.gradle.kts
+plugins {
+  java
+  id("org.springframework.boot") version "4.1.0"
+}
+repositories { mavenCentral() }
+dependencies {
+  implementation(libs.spring.web)
+  testImplementation("org.junit.jupiter:junit-jupiter")
+}
+```
+
+Todo proyecto Gradle debe incluir **Version Catalog** (`gradle/libs.versions.toml`, equivalente a `dependencyManagement`) y **Gradle Wrapper** (`./gradlew`, equivalente a `mvnw`).
+
+### Tabla de comandos Maven frente a npm
+
+| Qué quieres hacer | Maven | npm |
+| --- | --- | --- |
+| Instalar dependencias | Durante el build | `npm ci` |
+| Añadir dependencia | Editar `pom.xml` | `npm install <pkg>` |
+| Compilar / Testear | `mvn compile` / `mvn test` | `npm run build` / `npm test` |
+| **Build completo para CI** | **`mvn -B clean verify`** | **`npm ci && npm run build`** |
+| Ver árbol de dependencias | `mvn dependency:tree` | `npm ls --all` |
+| Vulnerabilidades conocidas | `mvn dependency-check:check` | `npm audit` |
+| Qué está desactualizado | `mvn versions:display-dependency-updates` | `npm outdated` |
+| Trabajar sin red | `mvn -o verify` | `npm ci --offline` |
+| Empezar de cero | `mvn archetype:generate` | `npm create vite@latest` |
+
+*(En CI recuerda usar `-B` en Maven para modo batch sin preguntas interactivas ni colores.)*
+
+## Resumen rápido para repasar
+
+- El build es un programa versionado; todo proyecto debe compilar y pasar tests con **`mvn -B clean verify`** en un clon limpio.
+- Ciclo `default` de Maven: `validate` $\rightarrow$ `compile` $\rightarrow$ `test` $\rightarrow$ `package` $\rightarrow$ `verify` $\rightarrow$ `install` $\rightarrow$ `deploy`.
+- **Resolución Maven**: definición más cercana a la raíz (y `<dependencyManagement>`/BOM manda). **npm/pnpm**: rangos `^`/`~` + *lockfile* en Git + `npm ci`.
+- **Gradle**: grafo de tareas, `build.gradle.kts`, `libs.versions.toml` y `./gradlew`.
+
+<ShowcaseProfile
+  entries={[
+    {
+      name: 'Xabi',
+      picture: 'https://avatars.githubusercontent.com/u/114141049?v=4',
+      href: 'https://github.com/Xabiguitian',
+      description: '© 2026 licensed under CC BY 4.0',
+    },
+  ]}
+/>

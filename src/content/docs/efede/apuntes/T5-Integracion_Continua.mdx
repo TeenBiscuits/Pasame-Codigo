@@ -1,0 +1,166 @@
+---
+title: "Tema 5: Integración Continua (CI)"
+description: De la integración tardía al feedback continuo, regla stop the line, Jenkins end-to-end con GitLab, Pipeline as Code (Jenkinsfile y .gitlab-ci.yml), Jenkins Jack y diagnóstico de builds en rojo.
+---
+
+import { ShowcaseProfile } from 'starlight-showcases';
+
+> *"La Integración Continua es una práctica donde cada miembro integra sus cambios con los de sus compañeros al menos diariamente."* (Martin Fowler)
+
+## 1. Qué es la Integración Continua (y qué no es)
+
+Durante décadas, la integración era una fase tardía al final del plan que siempre se desbordaba. La **CI** convierte esa fase en un hábito diario: los conflictos no crecen linealmente (dos días separado es un merge incómodo; dos meses es una reescritura). **CI es una práctica, no un servidor**: un equipo con Jenkins y ramas de dos semanas no hace CI, solo tiene un servidor de compilación.
+
+```mermaid
+flowchart LR
+    P["Push / Abrir MR"] --> W["Webhook dispara Jenkins"]
+    W --> C["Clonado limpio + mvn -B clean verify"]
+    C --> T["Pruebas + Informes"]
+    T --> R["Veredicto visible para el equipo"]
+    R -->|"Si falla: stop the line"| P
+```
+
+### Feedback rápido y la meta de los 10 minutos
+
+El valor de la CI es **acortar el tiempo que pasas equivocado**: un error a los 4 minutos del `push` se arregla mientras recuerdas el cambio; a las 3 semanas es una investigación. Por encima de **~10 minutos** de duración del build, los desarrolladores dejan de esperar, agrupan cambios y la práctica muere.
+
+### Cuando el build se pone en rojo (*Stop the line*) y tests *flaky*
+
+Como decía Kent Beck: *"Nadie tiene una tarea más prioritaria que arreglar el build."*
+1. **Avisa al equipo** en el canal antes de que nadie haga `pull`.
+2. Si el arreglo es obvio y pequeño, **arregla hacia adelante (*fix forward*)** de inmediato.
+3. Si no, **haz `git revert`** para devolver `main` a verde y depura en local.
+
+:::caution[El peor caso: un test flaky]
+Un test *flaky* (que falla de forma intermitente sin cambios) es **peor** que un test que falla siempre, porque enseña al equipo a reejecutar esperando verde y a ignorar el rojo. Un test *flaky* es un **defecto**: se abre una issue en el tracker y se arregla o se pone en cuarentena.
+:::
+
+### Seis requisitos previos de la CI
+
+| Práctica | Por qué es imprescindible |
+| --- | --- |
+| Todo en control de versiones (código, tests, config, build) | El servidor reconstruye el proyecto desde cero. |
+| Un comando construye y testea desde terminal | El servidor no tiene IDE ni nadie haciendo clics. |
+| Integrar en piezas pequeñas y frecuentes | Cada integración es lo bastante pequeña para entenderse. |
+| Los tests corren en el build y un fallo rompe el build | El verde tiene que significar algo (sin `-DskipTests`). |
+| El resultado llega a todo el equipo | Un fallo que nadie ve no es señal. |
+| Corre en máquina limpia parecida a producción | Que pase en tu portátil nunca fue suficiente. |
+
+## 2. Jenkins y Flujo Completo de un Job
+
+**Jenkins** (`2.568.3` LTS, Java 21+, licencia MIT, *fork* de Hudson en 2011) separa un **controller** (planifica) y **agents** (ejecutan cada build en un *workspace* propio), conectándose mediante plugins con GitLab, Maven, SonarQube o Kubernetes.
+
+:::note[Seguridad de Jenkins]
+Un servidor CI ejecuta código arbitrario con credenciales inyectadas: trátalo como infraestructura crítica.
+:::
+
+### Recorrido de un Job extremo a extremo
+
+1. **Tipo de job**: *Freestyle* (genérico), **Maven** (entiende `pom.xml` y publica informes automáticamente) o **Pipeline** (lee el `Jenkinsfile` del repo).
+2. **Origen del código**: URL de GitLab + clave SSH propia de Jenkins + marcar **`clean before checkout`** (un build que reutiliza estado previo puede pasar por razones irreproducibles).
+3. **Disparador (*Build trigger*)**: *webhook* en GitLab configurado sobre **Merge Request events** (y `main`). No hace falta saturar el servidor con ramas a medio hacer: abrir la MR es la puerta real de integración.
+4. **Entorno y pasos**: inyectar secretos desde el almacén de credenciales (nunca escritos en texto plano), añadir Node/npm al `PATH` para el frontend, ejecutar *Pre-steps* (p. ej. propiedades Sonar), *Build* (`mvn -B clean verify`) y *Post-steps* (análisis SonarQube y publicación de tag de vuelta a GitLab).
+
+### Cómo leer los resultados de un build
+
+- **Vista del build**: quién lo lanzó, qué revisión, cuánto tardó y si pasaron los tests.
+- **Console Output**: muestra la verdad completa; **lee siempre un fallo desde el primer error**, no desde el final (el final suele ser Maven informando de que algo anterior falló).
+- **Informes**: Jenkins lee `target/surefire-reports/*.xml` sin configurar nada extra, mostrando historial y permitiendo bajar hasta el método de test concreto.
+- **Workspace**: copia temporal del agente; lo que deba conservarse se archiva explícitamente.
+
+## 3. Pipeline as Code: `Jenkinsfile` y `.gitlab-ci.yml`
+
+Configurar un job haciendo clics en la web tiene un defecto grave: esa configuración no vive en ninguna rama, no pasa por revisión de código y no acompaña a los cambios de cada rama. **Pipeline as Code** guarda la definición en el repositorio junto al código.
+
+### `Jenkinsfile` declarativo (básico y avanzado)
+
+```groovy
+pipeline {
+  agent any
+  options { timeout(time: 20, unit: 'MINUTES'); disableConcurrentBuilds() }
+  environment { SONAR_HOST = 'https://sonar.fic.udc.es' }
+  stages {
+    stage('Build') { steps { sh 'mvn -B clean verify' } }
+    stage('Frontend') { steps { sh 'npm ci && npm run build' } }
+    stage('Sonar') {
+      when { branch 'main' }
+      steps {
+        withCredentials([string(credentialsId: 'sonar-token', variable: 'TOKEN')]) {
+          sh 'mvn -B sonar:sonar -Dsonar.token=$TOKEN'
+        }
+      }
+    }
+  }
+  post {
+    always {
+      junit 'target/surefire-reports/*.xml'
+      archiveArtifacts artifacts: 'target/*.jar'
+    }
+    failure { echo 'Avisa al equipo. No te vayas sin arreglarlo.' }
+  }
+}
+```
+
+- `options`: acota el tiempo (`timeout`) para evitar builds colgados indefinidamente.
+- `when`: condiciona etapas según rama.
+- `withCredentials`: inyecta secretos solo durante el bloque y los enmascara en el log.
+- `parallel`: permite ejecutar etapas en paralelo cuando el tiempo supera los 10 minutos.
+
+### Equivalente en GitLab CI (`.gitlab-ci.yml`)
+
+```yaml
+stages: [build, test]
+
+maven:
+  stage: build
+  image: maven:3.9-eclipse-temurin-25
+  script:
+    - mvn -B clean verify
+  artifacts:
+    reports:
+      junit: target/surefire-reports/*.xml
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+```
+
+| Jenkins | GitLab CI |
+| --- | --- |
+| `job` / `stage` | `pipeline` / `stage` |
+| `agent` | `runner` |
+| `Jenkinsfile` | `.gitlab-ci.yml` |
+| `plugin` | `template` / `image` |
+
+## 4. Editor, Reglas de Trabajo y Diagnóstico de Builds en Rojo
+
+- **Jenkins desde VS Code**: la extensión **Jenkins Jack** (con host y tus credenciales personales) muestra jobs, estado verde/rojo y logs directamente en el editor.
+- **Reglas del curso**: nunca fusionar en rojo, nunca desactivar tests para pasar a verde (el historial delata si bajó el número de tests), tratar los tests *flaky* como issues y mantener `main` siempre verde.
+
+### Apéndice: Diagnóstico rápido de un build en rojo
+
+| Síntoma | Dónde mirar primero |
+| --- | --- |
+| Error de compilación | El **primer error** en la consola (suele ser un archivo no subido al repo). |
+| Tests fallan en servidor y pasan en local | Orden de ejecución, zona horaria, *locale*, BD residual o ruta local. |
+| Falla solo a veces | **Test flaky**: abre una issue; no lo reejecutes esperando verde. |
+| No resuelve dependencias | Versión ausente del repo o `.jar` que solo existía en tu `~/.m2`. |
+| Se queda colgado y da *timeout* | Comando esperando entrada interactiva que nadie va a dar. |
+| Verde, pero no ejecutó nada | Revisa los *goals* (`-DskipTests` olvidado). |
+| Ayer funcionaba y nadie tocó nada | Versión flotante, `-SNAPSHOT` o *lockfile* sin subir al repo. |
+
+## Resumen rápido para repasar
+
+- **CI** = integrar a diario con feedback en **$\le 10\text{ min}$**; *clean before checkout* garantiza reproducibilidad.
+- **Stop the line**: ante un rojo en `main`, avisar, *fix forward* rápido o `git revert`.
+- **Pipeline as Code** (`Jenkinsfile` / `.gitlab-ci.yml`) versiona y revisa la pipeline en la propia MR.
+- Un **test flaky** es un bug prioritario; los fallos en consola se leen desde el **primer error**.
+
+<ShowcaseProfile
+  entries={[
+    {
+      name: 'Xabi',
+      picture: 'https://avatars.githubusercontent.com/u/114141049?v=4',
+      href: 'https://github.com/Xabiguitian',
+      description: '© 2026 licensed under CC BY 4.0',
+    },
+  ]}
+/>

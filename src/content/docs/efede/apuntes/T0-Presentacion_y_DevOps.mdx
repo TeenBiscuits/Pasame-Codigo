@@ -1,0 +1,119 @@
+---
+title: "Tema 0: Presentación y Fundamentos DevOps"
+description: La tubería completa del desarrollo software, competencias, evidencia de los informes State of DevOps 2026 y DORA 2025, la brecha de confianza, las 4 métricas DORA, evaluación y bibliografía.
+---
+
+import { ShowcaseProfile } from 'starlight-showcases';
+
+> Ferramentas de Desenvolvemento (FD) no trata de diez herramientas aisladas, sino de los eslabones de una misma tubería que lleva del commit a producción y de vuelta al código.
+
+## 1. De qué va la asignatura: la tubería completa
+
+En esta asignatura se estudian los fundamentos conceptuales y prácticos de las herramientas de ayuda al desarrollo de proyectos software: qué problema resuelve cada una, cómo se utiliza bien y qué aporta desde la Ingeniería del Software. El objetivo es salir sabiendo usar con criterio las herramientas reales que aparecen desde el primer día de trabajo.
+
+```mermaid
+flowchart LR
+    E["Escribir (T1 VS Code / T1b Agentes IA)"] --> V["Versionar (T2 Git / T3 Redmine)"]
+    V --> C["Construir (T4 Maven y Gradle)"]
+    C --> VER["Verificar (T6 SonarQube / T9 JUnit)"]
+    VER --> INT["Integrar (T5 Jenkins)"]
+    INT --> MED["Medir (T7 Profiling / T8 JMeter)"]
+    MED --> DES["Desplegar (T10 Docker y Kubernetes)"]
+    DES -->|"Lo que se mide en producción vuelve al código"| E
+```
+
+### Bloques técnicos y competencias
+
+La tubería cubre: entornos integrados de desarrollo, control de versiones y trabajo cooperativo, seguimiento de tareas/tiempos/defectos, automatización del empaquetado, integración continua, análisis de código y dependencias, pruebas funcionales y de rendimiento, *profiling* y monitorización, y contenedores y despliegue.
+
+- **Competencia C16**: conocimiento y aplicación de los principios, metodologías y ciclos de vida de la ingeniería de software.
+- **Competencia SE1**: capacidad para desarrollar, mantener y evaluar servicios y sistemas software que satisfagan los requisitos del usuario, se comporten de forma fiable y eficiente, sean asequibles de desarrollar y mantener y cumplan normas de calidad.
+
+:::note[Idea central de la asignatura]
+Esta **no es una asignatura de programación**. No basta con que el software funcione en el portátil del autor: tiene que poder **mantenerse, medirse y reproducirse**, y se evalúa el uso correcto de las herramientas y su efecto real sobre la calidad del proyecto y la productividad del equipo.
+:::
+
+## 2. Evidencia en la industria: State of DevOps 2026 y DORA 2025
+
+### Informe State of DevOps 2026 (Puppet / Perforce)
+
+Encuesta anual a **820 profesionales de TI** en Norteamérica, Europa, Latinoamérica y Asia-Pacífico (noviembre–diciembre 2025) con una tesis central:
+
+> *"DevOps no ha fracasado. El DevOps incompleto sí."*
+
+El problema que detecta la industria no está en las herramientas, sino en **adoptarlas a medias**: media automatización, medio control de versiones, media trazabilidad (por ejemplo, tener repositorio pero sin revisión de código, o tener pruebas pero que no se ejecuten automáticamente).
+
+#### La madurez condiciona el éxito de la IA
+
+El **70 %** de las organizaciones afirma que su grado de madurez en DevOps influye de forma determinante en el éxito de sus iniciativas de IA:
+
+| Nivel de madurez | IA integrada en la entrega | DevOps + *Platform Engineering* |
+| --- | --- | --- |
+| **Alta** | **72 %** | **79 %** |
+| **Media** | — | **43 %** |
+| **Baja** | **18 %** | **45 %** |
+
+La IA **amplifica** las diferencias de madurez, no las corrige: sobre un proceso desordenado, un asistente de código simplemente produce desorden más deprisa.
+
+#### Estandarizar y automatizar tiene impacto económico
+
+- El **78 %** de las organizaciones de madurez baja trabaja con modelos de entrega no estandarizados, lo que genera **retrabajo (*rework*)** y gasto ineficiente en *cloud*.
+- Las organizaciones maduras tienen un **36 %** más de probabilidad de automatizar la mayoría de sus despliegues (más del 61 % del camino del *commit* a producción) y un **66 %** más de probabilidad de responder *"muy eficazmente"* ante un incidente apoyándose en *rollbacks* automáticos.
+- Esta es la razón de usar arquetipos, un *build* reproducible y una *pipeline* de CI: que el proceso no dependa de quién lo ejecute ni de qué tenga instalado en su portátil.
+
+#### La brecha de confianza (*Confidence Gap*) y las 3 recomendaciones
+
+El informe llama **confidence gap** a la distancia entre lo que creemos y lo que podemos demostrar:
+- **Lo que se cree**: el **77 %** confía en los resultados de la IA y el **74 %** afirma que cumple o supera expectativas.
+- **Lo que se puede demostrar**: solo el **39 %** mantiene registros de auditoría completamente automatizados (quién cambió qué, cuándo, con qué justificación y con qué resultado).
+- Además, el **74 %** reconoce que el coste de *cloud* y cómputo condiciona sus decisiones de adopción de IA.
+
+**Conclusiones del informe**: los cuellos de botella organizativos (coordinación, traspasos, aprobaciones y falta de destrezas) pesan más que las limitaciones técnicas. Sus **tres recomendaciones finales** son: (1) asumir que la IA amplifica las carencias de madurez, (2) tratar el cumplimiento y la gobernanza como habilitadores (no como carga) y (3) centrarse en personas, procesos y gestión de entornos.
+
+### Informe DORA 2025 (Google Cloud)
+
+Con cerca de **5.000 profesionales** encuestados, mide por primera vez el efecto del desarrollo asistido por IA:
+- El **90 %** ya usa IA y más del **80 %** cree que le hace más productivo, pero un **30 %** reconoce tener poca o ninguna confianza en el código que genera.
+- La adopción de IA aumenta la entrega (**throughput**), pero al mismo tiempo **reduce la estabilidad** si faltan controles.
+- Conclusión: la IA da más código por hora; la verificación (pruebas, análisis estático, revisión y trazabilidad) es lo único que hace que esa velocidad sea una buena noticia.
+
+## 3. Las cuatro métricas DORA (*Accelerate*)
+
+Desde el libro *Accelerate* (Forsgren, Humble y Kim), la calidad de entrega se mide con cuatro métricas equilibradas:
+
+| Métrica | Qué mide | Qué temas la mueven en FD | Equilibrio |
+| --- | --- | --- | --- |
+| **Frecuencia de despliegue** | Cada cuánto llega algo a producción. | T5 (CI), T10 (Contenedores) | Premia ir **rápido** |
+| **Lead time del cambio** | Tiempo del *commit* a producción. | T4 (Build), T5 (CI) | Premia ir **rápido** |
+| **Tasa de fallo del cambio** | Fracción de despliegues que rompe algo. | T6 (Inspección), T9 (Pruebas) | Premia **no romper** |
+| **Tiempo de recuperación (MTTR)** | Cuánto se tarda en volver a estar operativo. | T7 (Profiling), T10 (Contenedores) | Premia **no romper** |
+
+:::tip[Clave de examen]
+Optimizar solo una pareja (velocidad sin estabilidad) es **DevOps incompleto**. Todas las métricas son observables en el proyecto de prácticas.
+:::
+
+## 4. Organización, Evaluación y Bibliografía
+
+- **Planificación**: 14 clases de teoría (1 h 30') y 15 clases de prácticas (1 h 30') en grupos de 6 personas coordinados con MeD.
+- **Evaluación**: **20 %** seguimiento individual (leído de historial Git, Redmine, revisiones) + **40 %** prácticas en grupo + **40 %** prueba final. El reparto premia trabajar de forma continua durante el cuatrimestre.
+- **Bibliografía recomendada**:
+  - *Sobre las herramientas*: B. Johnson (*Visual Studio Code*), Loeliger & McCullough (*Version Control with Git*), A. Lesyuk (*Mastering Redmine*), Sonatype (*Maven: The Definitive Guide*), J. F. Smart (*Jenkins: The Definitive Guide*), Campbell & Papapetrou (*SonarQube in Action*), Matam & Jain (*Pro Apache JMeter*), S. Oaks (*Java Performance*).
+  - *Sobre el oficio*: R. C. Martin (*Clean Code*, *The Clean Coder*), Humble & Farley (*Continuous Delivery*), Forsgren, Humble & Kim (*Accelerate*), G. Kim et al. (*The DevOps Handbook*), Winters et al. (*Software Engineering at Google*).
+
+## Resumen rápido para repasar
+
+- **Tubería FD**: Escribir $\rightarrow$ Versionar $\rightarrow$ Construir $\rightarrow$ Verificar $\rightarrow$ Integrar $\rightarrow$ Medir $\rightarrow$ Desplegar.
+- **State of DevOps 2026**: *"DevOps no ha fracasado; el DevOps incompleto sí"*; la IA amplifica la madurez previa; *confidence gap* (77 % confianza vs. 39 % auditoría automatizada).
+- **DORA 2025**: más *throughput* con menos estabilidad si faltan barreras de verificación.
+- **4 Métricas DORA**: dos de velocidad (frecuencia de despliegue, *lead time*) y dos de estabilidad (tasa de fallo, MTTR).
+
+<ShowcaseProfile
+  entries={[
+    {
+      name: 'Xabi',
+      picture: 'https://avatars.githubusercontent.com/u/114141049?v=4',
+      href: 'https://github.com/Xabiguitian',
+      description: '© 2026 licensed under CC BY 4.0',
+    },
+  ]}
+/>

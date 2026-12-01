@@ -1,0 +1,167 @@
+---
+title: "Tema 3: Gestión de Incidencias (Issue Tracking)"
+description: Redmine como memoria compartida del equipo, módulos, campos de una issue, plantillas, máquina de estados, subtareas frente a relaciones, registro de tiempo, versiones y vistas, wiki/documentos y enlace con Git.
+---
+
+import { ShowcaseProfile } from 'starlight-showcases';
+
+> El issue tracker es la memoria compartida del equipo: el chat olvida, el correo olvida, y seis personas sin tracker recuerdan seis proyectos distintos.
+
+## 1. Por qué un Tracker y Visión General de Redmine
+
+Un sistema de seguimiento de incidencias responde preguntas críticas (*¿quién es responsable?, ¿qué falta para la próxima versión?, ¿alguien vio este bug?, ¿por qué se decidió así?, ¿qué hicimos la semana pasada?*) y evita que dos personas arreglen el mismo bug o que un bloqueo pase desapercibido. **Cualquier unidad de trabajo** (funcionalidad, bug, refactorización, documento, decisión) es una *issue*.
+
+### Cadena de trazabilidad y condiciones de éxito
+
+`issue #42` $\rightarrow$ rama `feat/42-trip-sharing` $\rightarrow$ Merge Request `!7` $\rightarrow$ commit en `main` con `closes #42`. La prueba de fuego: elegir cualquier línea en `main` y llegar en dos clics a la discusión que la originó.
+
+Para que un *tracker* funcione debe ser **fácil** (integrado en el editor y en la MR, con vocabulario acordado) y **honesto** (buscar duplicados antes de abrir, reportes reproducibles, estados reales y **nunca crear la issue después de hacer el trabajo**).
+
+### Equivalencias entre herramientas y módulos de Redmine
+
+| Redmine | Otras (Jira, GitHub/GitLab, Linear) | Qué es |
+| --- | --- | --- |
+| **Issue** | Ticket, work item, story, card | Una unidad de trabajo accionable. |
+| **Tracker** | Issue type | Tipo (*Bug*, *Feature*, *Support*). |
+| **Status** | State, columna del tablero | Estado actual en el flujo. |
+| **Target version** | Milestone, sprint, fix version | Iteración objetivo. |
+| **Assignee** | Owner | La **única** persona responsable ahora. |
+| **Category** | Component, label | Parte del sistema que toca. |
+
+**Módulos de Redmine alrededor de las issues**: *Activity* (qué ocurrió últimamente), *Roadmap* (qué falta por versión), *Wiki* (decisiones, diseños, guías), *News / Forums* (anuncios / discusión), *Documents / Files* (entregables no código), *Time tracking* (horas por issue y persona) y *Repository* (código enlazado).
+
+## 2. Anatomía de una Issue, Plantillas y Estados
+
+### Los 11 campos de una issue
+
+| Campo | Qué pregunta responde |
+| --- | --- |
+| **Tracker** | ¿Qué tipo de trabajo es? (*Bug*, *Feature*, *Support*). |
+| **Subject** | ¿Qué es, en una línea escaneable? |
+| **Description** | Todo lo que necesita la siguiente persona para empezar. |
+| **Status** | ¿Dónde está en el proceso? |
+| **Priority** | *Low, Normal, High, Urgent, Immediate* (si todo es urgente, nada lo es). |
+| **Assignee** | ¿Quién lo hace ahora? (**una sola persona**, nunca un grupo). |
+| **Target version** | ¿A qué iteración pertenece? |
+| **Category** | ¿Qué parte del sistema toca? (4–5 categorías basta, p. ej. `frontend`, `api`, `database`, `build`, con asignatario por defecto). |
+| **Parent task** | ¿Es pieza de algo más grande? |
+| **Estimated time / % done** | Tamaño estimado y porcentaje avanzado. |
+| **Watchers** | Quién más recibe notificaciones de cambios. |
+
+### Plantillas copiables (Bug y Task)
+
+Una issue se escribe **para otra persona** (o para ti en tres semanas). Si solo la entiende quien la escribió, es una nota, no una issue.
+
+```markdown
+# Plantilla Bug
+Subject: síntoma en una línea ("Al guardar un viaje sin fechas devuelve 500")
+Steps:
+1. ...
+2. ...
+Expected: ...
+Actual: ...
+Environment: rama, versión, navegador, datos
+Evidence: traza / captura / log
+```
+
+```markdown
+# Plantilla Task (resultado, no actividad: "Un viaje puede compartirse", no "trabajar en compartir")
+Subject: resultado en una línea
+Context: por qué hace falta
+Scope: qué debe hacer
+Out of scope: qué NO debe hacer
+Done when:
+- criterio de aceptación 1
+- criterio de aceptación 2
+```
+
+### Estados como máquina de estados y dependencias
+
+```mermaid
+stateDiagram-v2
+    [*] --> New
+    New --> InProgress: "Se asigna y empieza"
+    InProgress --> Resolved: "Autor termina (MR)"
+    Resolved --> Closed: "Revisor valida"
+    Resolved --> Feedback: "Faltan correcciones"
+    Feedback --> InProgress
+    New --> Rejected: "No procede / duplicada"
+```
+
+:::note[Resolved no es Closed]
+**Resolved** significa *"creo que terminé"*; **Closed** significa *"otra persona está de acuerdo"*. Redmine define por **Workflow** qué transiciones puede hacer cada rol y cada tracker. Un estado del que nadie sale o que todos saltan delata un problema de proceso.
+:::
+
+- **Subtareas (`Parent task`)**: descomponen tareas demasiado grandes (si una rama viviría más de 2 días, la issue debe partirse); la tarea padre no termina hasta que terminan sus hijas.
+- **Relaciones** (`blocks`, `precedes`, `duplicates`, `relates`): informan de dependencias sin jerarquía. Marcar `blocks` evita que una tarea bloqueada parezca abandonada.
+
+## 3. Registro de Tiempo (*Time Tracking*)
+
+- **Para qué sirve**: comparar estimado frente a real (al principio casi todos fallan por un factor de 2), visibilizar el reparto real de trabajo en el grupo y saber cuánto cuesta cada funcionalidad.
+- **Para qué NO sirve**: no es una competición (más horas suele indicar una tarea mal acotada) ni se rellena a final de cuatrimestre (inventar horas en diciembre es ruido).
+- **Cómo registrar**: **el mismo día**, con fecha, horas, **actividad** (*design, development, testing, deployment, management...*) y comentario explicando qué se hizo.
+- **Informes**: vista *Details* (filtrable por persona, fecha, actividad) y vista *Report* (agregado por semana, miembro o proyecto, exportable a CSV).
+
+## 4. Planificación: Versiones y Vistas
+
+> *«Una versión en Redmine es una iteración y es un tag en Git.»*
+
+Crear una **Target Version** por iteración al inicio del curso (`v1.0.0`, `v2.0.0`...) con **fecha límite** (sin fecha, el Roadmap y el Gantt no dicen nada; una issue sin versión no está comprometida con nadie).
+
+- **Cuatro vistas de las mismas issues**:
+  1. **List**: filtros guardados como consultas personalizadas y exportables.
+  2. **Summary**: abiertas/cerradas por tipo, prioridad, asignado, versión o categoría.
+  3. **Calendar**: qué empieza y qué vence este mes.
+  4. **Gantt**: cronograma frente a las versiones y sus fechas.
+- **Cuatro vistas globales**: *My page* (lo asignado a ti y reportado por ti; **ábrela cada mañana**), *Projects* (lista con progreso), *Overview* y *Team view* (quién trabaja en qué ahora mismo).
+
+## 5. Qué NO es una Issue: Wiki, News, Documents y Files
+
+| Espacio | Para qué sirve | Ciclo de vida |
+| --- | --- | --- |
+| **Issue** | Trabajo accionable de alguien. | Hasta que se cierra. |
+| **Wiki** | Cómo funciona el sistema, decisiones de diseño, guía de build (`[[Version 0.1]]`). | Se edita siempre (con historial y diffs). |
+| **News** | Anuncios fechados en portada + email (fechas límite, build roto). | Se lee una vez. |
+| **Forum** | Discusiones abiertas sin dueño todavía. | Hasta convertirse en issue. |
+| **Documents** | Entregables no código (especificaciones, manuales). | Versionados a mano. |
+| **Files** | Binarios adjuntos a una versión con tamaño y **checksum**. | Uno por release (luego lo automatiza la CI). |
+| **Repository** | Todo el código fuente y tests. | Para siempre. |
+
+:::tip[Regla de oro]
+**Si algo seguirá siendo cierto cuando la tarea termine, va en la Wiki, no en una issue cerrada.**
+:::
+
+## 6. Enlace con Git, Reglas y Valores por Defecto
+
+- **Keywords en mensajes de commit**: `refs #42` (enlaza), `closes #42` / `fixes #42` (enlaza y cierra) y `@1h30m` (imputa tiempo automáticamente).
+- **Desde Redmine y desde VS Code**: el módulo *Repository* muestra árbol, estadísticas por autor/mes (no es un ranking, sino un indicador de reparto) y diffs; la extensión de Redmine en VS Code (URL + API key + proyecto) permite cambiar estado e imputar horas en 4 pulsaciones sin abrir el navegador.
+- **Reglas del curso**: primero la issue (nunca rama sin issue ni issue creada a posteriori), estado y horas al día, e iteración cerrada con su versión y tag.
+
+### Apéndice: Valores por defecto y dónde se cambian
+
+| Elemento | Valores por defecto | Dónde se cambia |
+| --- | --- | --- |
+| **Trackers / Statuses / Priorities** | Bug, Feature, Support / New..Rejected / Low..Immediate | Administration |
+| **Workflow** | Transiciones permitidas por rol y tracker | Administration |
+| **Activities** | design, development, testing... | Administration / Project |
+| **Categories / Versions / Members** | Ninguno al inicio | Project settings |
+| **Commit keywords** | `refs`, `references` / `fixes`, `closes` | Administration |
+
+## Resumen rápido para repasar
+
+- **Tracker** = memoria compartida; toda rama parte de una issue previa con asignado único y versión objetivo.
+- **Resolved** (autor termina) $\neq$ **Closed** (revisor valida).
+- **Subtarea** descompone; **Relación** (`blocks`) informa.
+- **Wiki** para conocimiento duradero; **Issues** para trabajo $\le 2$ días.
+- Conexión con Git mediante `refs #N`, `closes #N` y `@tiempo`.
+
+<ShowcaseProfile
+  entries={[
+    {
+      name: 'Xabi',
+      picture: 'https://avatars.githubusercontent.com/u/114141049?v=4',
+      href: 'https://github.com/Xabiguitian',
+      description: '© 2026 licensed under CC BY 4.0',
+    },
+  ]}
+/>

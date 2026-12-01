@@ -1,0 +1,170 @@
+---
+title: "Tema 3: Introducción a Agile"
+description: Desarrollo iterativo e incremental (IID), planificación adaptativa, timeboxing, Cono de Incertidumbre, entregas evolutivas y el Manifiesto Ágil con sus 4 valores y 12 principios.
+---
+
+import { ShowcaseProfile } from 'starlight-showcases';
+
+> El desarrollo ágil combina iteraciones cortas de duración fija, planificación adaptativa y entregas evolutivas para abrazar el cambio sin caer en el caos.
+
+## 1. Desarrollo Iterativo e Incremental (IID)
+
+El **desarrollo iterativo** divide el ciclo de vida del software en múltiples **iteraciones**, donde cada una funciona como un mini-proyecto completo con su propio ciclo de desarrollo:
+
+1. Requisitos.
+2. Diseño.
+3. Codificación.
+4. Pruebas.
+
+Al finalizar cada iteración se obtiene una versión parcial, estable e integrada del sistema llamada **release**. Las iteraciones posteriores construyen sobre las anteriores, ampliando funcionalidades y refinando la calidad del producto hasta llegar a la release final lista para el cliente.
+
+:::note
+Una **release** no es un prototipo descartable: es un subconjunto real, integrado y operativo del sistema final.
+:::
+
+Cuando el sistema crece en funcionalidades de una iteración a otra, hablamos de **Desarrollo Iterativo e Incremental (IID)**. Este enfoque está en el núcleo de las metodologías modernas y ágiles, como el Proceso Unificado, Scrum y eXtreme Programming (XP).
+
+```mermaid
+flowchart LR
+    R["Requisitos"] --> D["Diseño"]
+    D --> C["Codificación"]
+    C --> P["Pruebas"]
+    P --> REL["Release operativa"]
+    REL -->|"Feedback + siguiente incremento"| R
+```
+
+### ¿Cuántas iteraciones y cuánto duran?
+
+- **Número de iteraciones**: la mayoría de proyectos incluyen al menos **3 iteraciones** antes de una versión final, sin límite máximo.
+- **Duración habitual**: entre **1 y 6 semanas**, con clara tendencia hacia ciclos cortos para acelerar el feedback y reducir el riesgo de desviaciones.
+- **Equilibrio**: lo bastante breve para mantener la flexibilidad, sin ser tan corta que impida lograr un progreso significativo.
+
+## 2. Planificación Iterativa y Priorización
+
+La planificación de cada iteración responde a una pregunta concreta: *¿qué hacemos en las próximas semanas de iteración?* Para maximizar el impacto, el desarrollo iterativo incremental combina **dos criterios de priorización**:
+
+| Criterio | Qué prioriza | Por qué es necesario |
+| --- | --- | --- |
+| **Basado en Riesgo** | Tareas con mayor incertidumbre o complejidad técnica en las primeras iteraciones. | El cliente no siempre aprecia lo que es técnicamente complejo; resolver riesgos pronto evita rediseños costosos. |
+| **Basado en el Cliente** | Funcionalidades con mayor valor de negocio percibido por el cliente. | Los desarrolladores no siempre aprecian qué aporta mayor valor comercial al negocio. |
+
+### Ejemplo aplicado: tienda en línea
+
+- **Riesgo técnico**: validar la integración con una pasarela de pago nueva. Un fallo al confirmar un pago puede provocar cobros duplicados o pedidos sin registrar. En la primera iteración se implementa una compra mínima en entorno de pruebas verificando pagos aceptados, rechazados y reintentos.
+- **Valor para el cliente**: permitir consultar un catálogo reducido y completar una compra sencilla con confirmación de pedido (dejando cupones o recomendaciones para más adelante).
+- **Combinación de ambos criterios**: la compra mínima aporta valor real de negocio y al mismo tiempo valida el mayor riesgo técnico desde el inicio.
+
+## 3. Timeboxing
+
+El **timeboxing** consiste en fijar de forma inamovible la duración de cada iteración, sin permitir que se modifique su fecha de finalización.
+
+:::tip[Regla de oro del Timeboxing]
+Si el equipo detecta que no llegará a completar todo lo planificado antes de que termine el *timebox*, **se reduce el alcance** (priorizando lo más importante), pero **nunca** se extiende la fecha, **nunca** se sacrifica la calidad y **nunca** se sobrecarga al equipo para forzar la entrega.
+:::
+
+Puntos clave sobre la gestión del timeboxing:
+
+- **Ritmo sostenible**: garantiza entregas estables y probadas al final de cada iteración.
+- **Duración adaptable entre iteraciones**: las iteraciones no tienen por qué durar siempre exactamente lo mismo si el proyecto cambia de fase, pero dentro de cada iteración la fecha fin es fija.
+- **Protección frente a cambios externos**: una vez definido y comprometido el trabajo de una iteración, **ningún implicado externo puede cambiarlo a mitad de ciclo**. Las metodologías ágiles abrazan el cambio, pero no el caos.
+
+## 4. Desarrollo Evolutivo y Adaptativo
+
+A diferencia de los modelos secuenciales (como cascada), los métodos ágiles asumen que **no es posible definir el 100 % de los requisitos al inicio** del proyecto. Se apoyan en el feedback continuo de usuarios, testers y desarrolladores para ir ajustando el rumbo.
+
+### Mitos habituales sobre requisitos y planificación en Agile
+
+1. *"En Agile no hay requisitos definidos o cambian todo el tiempo"*: **Falso**. La mayoría de requisitos se definen en las primeras iteraciones (por ejemplo, mediante talleres de requisitos de 1 o 2 días), identificando un **Top Ten** de requisitos de alto nivel antes de empezar.
+2. *"En Agile no existe planificación"*: **Falso**. Se planifica de forma **adaptativa** en lugar de predictiva, estimando inicialmente mediante rangos que se van estrechando conforme hay evidencia real.
+
+### El Cono de Incertidumbre
+
+El **Cono de Incertidumbre** ilustra cómo las estimaciones de plazo o esfuerzo tienen un margen muy amplio al principio del proyecto y se vuelven más precisas conforme avanza el desarrollo:
+
+- **Al inicio**: sabemos poco sobre requisitos, dificultades técnicas y velocidad real del equipo, por lo que el rango es ancho.
+- **Con cada sprint/iteración**: el trabajo terminado y la revisión con el cliente aportan evidencia real para ajustar previsiones.
+- **Matiz importante**: la gráfica es ilustrativa (no garantiza porcentajes exactos) y **no se estrecha automáticamente**; la incertidumbre solo baja gracias al aprendizaje, y nuevos requisitos o riesgos pueden volver a ampliar el rango.
+- **Problema con contratos fijos**: los contratos rígidos de alcance, coste y cronograma cerrados chocan con la naturaleza adaptativa del desarrollo ágil.
+
+### Entrega Incremental vs. Entrega Evolutiva-Adaptativa
+
+No deben confundirse entre sí ni con el desarrollo iterativo:
+
+| Concepto | Definición |
+| --- | --- |
+| **Entrega Incremental** | Puesta en producción de versiones sucesivas del sistema que van añadiendo funcionalidades. |
+| **Entrega Evolutiva-Adaptativa** | Uso explícito del **feedback de las versiones ya puestas en producción** para decidir y ajustar las metas de las versiones futuras. |
+
+## 5. Desarrollo Ágil: Conceptos y Prácticas
+
+La **agilidad** es la capacidad de responder de forma rápida y flexible al cambio en cualquier etapa del desarrollo. Su lema clásico es **«abrazar el cambio» (*embrace change*)**, aceptando que el cambio es inevitable y puede convertirse en ventaja competitiva.
+
+Los métodos ágiles combinan cinco elementos clave:
+
+1. **Desarrollo iterativo** (incrementos en ciclos cortos y repetitivos).
+2. **Iteraciones de duración fija (*timeboxed*)** (habitualmente de 1 a 4 semanas).
+3. **Planificación adaptativa** (ajuste continuo según feedback y cambios).
+4. **Entregas evolutivas** (entrega gradual aportando valor en cada ciclo).
+5. **Valores y prácticas** que fomentan colaboración, simplicidad y mejora continua.
+
+### Ejemplos de prácticas características
+
+- **En Scrum**: sala de proyectos compartida, equipos auto-organizados y reuniones diarias de pie (*Daily Scrum*).
+- **En XP**: tarjetas de historia, programación en parejas (*Pair Programming*) y participación activa y continua del cliente.
+
+## 6. El Manifiesto Ágil (2001)
+
+Publicado en 2001 por **17 desarrolladores** como respuesta a los enfoques rígidos, pesados y burocráticos de la época.
+
+### Los 17 autores originales
+
+Kent Beck, Mike Beedle, Arie van Bennekum, Alistair Cockburn, Ward Cunningham, Martin Fowler, James Grenning, Jim Highsmith, Andrew Hunt, Ron Jeffries, Jon Kern, Brian Marick, Robert C. Martin, Steve Mellor, Ken Schwaber, Jeff Sutherland y Dave Thomas.
+
+### Los 4 Valores del Manifiesto Ágil
+
+> *"Estamos descubriendo mejores formas de desarrollar software haciéndolo y ayudando a otros a hacerlo. A través de este trabajo hemos llegado a valorar:"*
+
+| Valoramos más (izquierda) | sobre | Aunque también hay valor en (derecha) |
+| --- | --- | --- |
+| **Individuos e interacciones** | sobre | Procesos y herramientas |
+| **Software funcionando** | sobre | Documentación exhaustiva |
+| **Colaboración con el cliente** | sobre | Negociación contractual |
+| **Responder al cambio** | sobre | Seguir un plan |
+
+:::caution[Matiz clásico de examen]
+El Manifiesto **no** dice que los elementos de la derecha no sirvan para nada. Dice explícitamente: *«aunque hay valor en los elementos de la derecha, valoramos más los de la izquierda»*.
+:::
+
+### Los 12 Principios del Manifiesto Ágil
+
+1. **Satisfacción del cliente**: nuestra mayor prioridad es satisfacer al cliente mediante la entrega temprana y continua de software con valor.
+2. **Bienvenida al cambio**: aceptamos que los requisitos cambien, incluso en etapas tardías; los procesos ágiles aprovechan el cambio para dar ventaja competitiva al cliente.
+3. **Entregas frecuentes**: entregamos software funcional frecuentemente, entre dos semanas y dos meses, con preferencia por el período más corto posible.
+4. **Negocio y desarrollo juntos**: los responsables de negocio y los desarrolladores trabajan juntos a diario durante todo el proyecto.
+5. **Individuos motivados**: los proyectos se desarrollan en torno a personas motivadas; hay que darles el entorno y el apoyo que necesitan y confiar en su ejecución.
+6. **Comunicación cara a cara**: el método más eficiente y efectivo de comunicar información al equipo y entre sus miembros es la conversación cara a cara.
+7. **Software funcionando como medida**: el software funcionando es la medida principal de progreso.
+8. **Desarrollo sostenible**: promotores, desarrolladores y usuarios deben poder mantener un ritmo constante de forma indefinida.
+9. **Excelencia técnica**: la atención continua a la excelencia técnica y al buen diseño mejora la agilidad.
+10. **Simplicidad**: elegir la opción que aporte más valor empleando el menor esfuerzo posible es esencial.
+11. **Equipos auto-organizados**: las mejores arquitecturas, requisitos y diseños emergen de equipos auto-organizados.
+12. **Mejora continua**: a intervalos regulares el equipo reflexiona sobre cómo ser más efectivo y ajusta su comportamiento en consecuencia.
+
+## Resumen rápido para repasar
+
+- **Iteración**: mini-proyecto completo (requisitos, diseño, codificación, pruebas) que produce una **release operativa** (no un prototipo).
+- **Priorización**: combinar **riesgo técnico** y **valor para el cliente**.
+- **Timeboxing**: fecha fija; si falta tiempo, se recorta **alcance**, nunca calidad ni salud del equipo, y no se admiten cambios externos a mitad de iteración.
+- **Cono de Incertidumbre**: muestra rangos de estimación que se estrechan con el aprendizaje real (no automáticamente).
+- **Manifiesto Ágil (2001)**: 17 autores, 4 valores (priorizando izquierda sobre derecha sin anular la derecha) y 12 principios.
+
+<ShowcaseProfile
+  entries={[
+    {
+      name: 'Xabi',
+      picture: 'https://avatars.githubusercontent.com/u/114141049?v=4',
+      href: 'https://github.com/Xabiguitian',
+      description: '© 2026 licensed under CC BY 4.0',
+    },
+  ]}
+/>

@@ -409,6 +409,28 @@ export default defineConfig({
             ],
           },
           {
+            label: "Metodologías de Desarrollo",
+            link: "/med/",
+            icon: "puzzle",
+            items: [
+              {
+                label: "Apuntes",
+                items: [{ autogenerate: { directory: "med/apuntes" } }],
+              },
+            ],
+          },
+          {
+            label: "Herramientas de Desarrollo",
+            link: "/efede/",
+            icon: "setting",
+            items: [
+              {
+                label: "Apuntes",
+                items: [{ autogenerate: { directory: "efede/apuntes" } }],
+              },
+            ],
+          },
+          {
             label: "Pásame Exámenes",
             link: "https://pe.pablopl.dev?utm_source=pasame-codigo&utm_medium=toc&utm_campaign=pasame-examenes",
             icon: "approve-check-circle",

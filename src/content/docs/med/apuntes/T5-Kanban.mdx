@@ -1,0 +1,232 @@
+---
+title: "Tema 5: Kanban"
+description: Origen en Toyota, límites de WIP, principio YAGNI, los 4 principios y 6 prácticas fundamentales, Value Stream Map (VSM), Ley de Little, tableros, clases de servicio y Diagrama de Flujo Acumulativo (CFD).
+---
+
+import { ShowcaseProfile } from 'starlight-showcases';
+
+> *"Kanban establece un nuevo equilibrio en la relación entre personas y procesos, empoderando a las personas para diseñar y evolucionar sus propios procesos."* (Alisson Vale)
+
+## 1. Contexto, Origen y Relación con Agile
+
+En el espectro entre metodologías **prescriptivas** y **adaptativas**, Kanban se sitúa en el extremo adaptativo. Su nombre proviene del japonés: **kan** (visual) y **ban** (tarjeta). Es un sistema de organización basado en señales visuales que identifica retrasos, mejora los tiempos de servicio y optimiza la calidad, siendo especialmente efectivo en equipos con alta madurez y autodisciplina.
+
+### ¿Es Kanban una metodología ágil?
+
+:::note[Matiz clave de examen]
+**Depende**: **técnicamente** Kanban no es una metodología ágil formalizada como Scrum o XP (no impone iteraciones, sprints ni roles predefinidos). Sin embargo, es **totalmente compatible con Agile** y se alinea con el Manifiesto Ágil en tres puntos clave:
+1. **Entrega continua**: optimiza el flujo manteniendo visible el progreso.
+2. **Flexibilidad y mejora continua**: permite introducir cambios en cualquier momento sin esperar al fin de una iteración.
+3. **Colaboración y transparencia**: hace visible todo el trabajo en un tablero físico o digital.
+:::
+
+### Origen en Toyota y salto al software
+
+- **Década de 1940 (Toyota)**: ante la escasez tras la Segunda Guerra Mundial, Toyota no podía copiar la producción en masa estadounidense. Inspirados en los supermercados americanos, crearon la producción **Just in Time (JIT)** y el ingeniero **Taiichi Ohno** introdujo tarjetas Kanban: cada fase solo producía cuando la fase siguiente enviaba una tarjeta señalando demanda (sistema **pull**), evitando sobreproducción y exceso de inventario bajo mejora continua (**Kaizen**).
+- **Años 2000 (software)**: se adoptan el tablero visual y el límite de trabajo en curso (WIP) para introducir mejoras progresivas sin necesidad de empezar de cero ni cambiar roles desde el primer día.
+
+## 2. Work In Progress (WIP) y los 4 Ejes de Kanban
+
+El **WIP (*Work In Progress*)** es el número de tareas o trabajos activos en un momento dado dentro de cada fase del proceso. Al aumentar el WIP, disminuye la capacidad de atención del equipo y aumenta la probabilidad de errores.
+
+- **WIP demasiado bajo**: personas ociosas y flujo lento de extremo a extremo.
+- **WIP demasiado alto**: nadie está ocioso, pero las tareas pasan mucho tiempo paradas en colas, crecen los cuellos de botella y suben los errores.
+- **Punto óptimo**: las tareas casi nunca esperan, aunque en ocasiones haya alguien libre; ese margen se llama **holgura** y es deseable. **Se optimiza el flujo del trabajo, no la ocupación de las personas.**
+
+### Los cuatro ejes principales de Kanban
+
+1. **Calidad garantizada**: hacer las cosas bien a la primera (no se premia la rapidez a costa de retrabajo; arreglar fallos después es mucho más caro). Como dice Klaus Leopold: *"Es absurdo culpar a los testers de la calidad del software; la calidad empieza en la dirección"*. Buenas prácticas: *coding standard guidelines*, involucración del cliente, *automated testing*, DevOps y *pipelines* CI/CD.
+2. **Reducción del desperdicio**: hacer solo lo necesario y hacerlo bien (principio **YAGNI**).
+3. **Mejora continua**: ajustar continuamente los procesos (*«al principio se llama irritación continua; con el tiempo, mejora continua»*).
+4. **Flexibilidad**: seleccionar tareas del backlog según prioridades actuales, reevaluándolas al vuelo cuando cambia el contexto.
+
+### El principio YAGNI (*You Aren't Gonna Need It*)
+
+Popularizado en XP (citado por Martin Fowler): **no construyas una funcionalidad hasta que sea realmente necesaria**. No aplicarlo genera cuatro costes:
+
+| Coste | Significado |
+| --- | --- |
+| **Cost of build** | Recursos invertidos en analizar, desarrollar y testear una funcionalidad innecesaria. |
+| **Cost of carry** | Complejidad añadida al código que dificulta modificar o refactorizar el sistema. |
+| **Cost of delay** | Coste de oportunidad: esos recursos no se destinaron a funcionalidades que **sí** eran necesarias. |
+| **Coste de reparación** | Esfuerzo de rehacer la funcionalidad cuando no encaja con lo que se necesitaba, más su mantenimiento a largo plazo. |
+
+**Errores comunes al no aplicar YAGNI**: crear autenticación multifactor compleja cuando basta un login básico, diseñar APIs sobre-generalizadas sin demanda real o construir sistemas de reportes con filtros avanzados no solicitados.
+
+:::caution[Cautela al aplicar YAGNI]
+YAGNI **no** significa ignorar el futuro ni escribir mal código, sino decidir según el contexto actual sin anticipar necesidades hipotéticas que quizá nunca se materialicen.
+:::
+
+## 3. Los 4 Principios Básicos de Kanban
+
+1. **Comprensión**: entiende lo que haces y empieza por entender cómo trabajas ahora (sin análisis paralizantes, sino con pequeños experimentos medibles). Preguntas clave: *¿quiénes son tus clientes y qué les frustra?, ¿quién tiene poder de veto?, ¿cuáles son las frustraciones dentro y fuera del sistema?, ¿cómo y con qué regularidad llega y se entrega el trabajo?, ¿cuánto tarda de extremo a extremo?*
+2. **Acuerdo**: acuerda perseguir el cambio continuo e incremental buscando consenso activo entre quienes solicitan el cambio, quienes entienden su impacto, quienes lo implementan y quienes se ven afectados a diario. No es *top-down* ni *bottom-up*, sino acuerdo en el lugar y momento adecuados (más fácil cuanto más se superponen los grupos).
+3. **Respeto**: respetar funciones, puestos y responsabilidades existentes. Como dice Stephen Parry: *«Mostrar respeto no significa que tengas que estar de acuerdo ni dejar de cuestionar razonamientos poco sólidos»*. Acusar o cuestionar sin escuchar reduce las posibilidades de éxito.
+4. **Liderazgo**: liderazgo en todos los niveles (**liderazgo de servicio y descentralizado**). Como dice Steven J. Spear: *«Pon los problemas y a quienes los resuelven lo más cerca posible en tiempo y espacio»*. Cualquiera puede liderar sin un título formal (un desarrollador proponiendo optimizar un cuello de botella, un tester automatizando pruebas recurrentes).
+
+### Comprensión en la práctica: KDP y Value Stream Map (VSM)
+
+Para comprender el flujo de trabajo existen dos enfoques:
+
+- **Knowledge Discovery Process (KDP)**: organiza los elementos según sus estados y el conocimiento adquirido con el cliente (p. ej., en un CRM: requisitos $\rightarrow$ módulos de contacto $\rightarrow$ integración $\rightarrow$ usabilidad $\rightarrow$ feedback). Enfatiza organizar el **trabajo**, no a las personas.
+- **Value Stream Map (VSM)**: herramienta Lean que trabaja hacia atrás desde la entrega final para analizar los flujos de materiales e información, detectar los **7 desperdicios** (*sobreproducción, tiempo de espera, transportes innecesarios, exceso de procesado, inventario, movimientos innecesarios y defectos*), dibujar el **mapa de estado futuro** y ejecutar **eventos kaizen** de mejora.
+
+#### Métricas de tiempo en un VSM
+
+| Métrica | Definición |
+| --- | --- |
+| **Cycle Time (CT)** | Tiempo total desde el inicio hasta el fin de una actividad o fase (incluye trabajo y esperas internas). |
+| **Lead Time (LT)** | Tiempo total desde que el cliente realiza la solicitud hasta que la recibe (toda la cadena). |
+| **Wait Time (WT)** | Tiempo de espera entre etapas (aprobaciones, disponibilidad de recursos). |
+| **Processing Time (PT)** | Tiempo efectivo de trabajo realizado sobre el ítem, excluyendo esperas. |
+| **Throughput** | Cantidad de ítems completados por unidad de tiempo (p. ej., $15\text{ tickets} + 10\text{ features} = 25\text{ ítems/semana}$). |
+
+#### Los 6 pasos para crear un Value Stream Map (con el caso numérico completo)
+
+1. **Identificar las acciones**: p. ej. `Solicitud → Aprobación → Requisitos → Firma → Análisis → Diseño → Revisión → Codificación → Pruebas → Despliegue`.
+2. **Medir el tiempo de calendario** de cada caja (recomendado en horas: $8\text{ h/día}$, $40\text{ h/semana}$).
+3. **Separar trabajo efectivo frente a tiempo no dedicado**: si una persona trabaja $60\text{ h}$ de $160\text{ h}$ en requisitos se anota `60 / 100`. Si trabajan **2 personas** ($50\text{ h}$ y $70\text{ h}$), la media por persona es igualmente `60 / 100` (dedicación media), aunque el esfuerzo total invertido sea $120\text{ h}$.
+4. **Registrar el tiempo entre acciones** (tiempos muertos de espera entre cajas).
+5. **Identificar retrocesos (*loop backs*)** y su probabilidad cuando una tarea vuelve a una fase previa por defectos.
+6. **Calcular el tiempo total de calendario y la eficiencia del ciclo (PCE)**:
+
+```mermaid
+flowchart LR
+    REQ["Requisitos"] --> COD["Codificación"]
+    COD --> PRU["Pruebas"]
+    PRU -->|"65% defectos (loop back)"| COD
+    PRU --> DES["Despliegue"]
+```
+
+- **Calendario sin retrocesos**: $0.5+320+8+80+160+320+8+80+100+80+120+160+2+80+280+80+240+80+8 = 2206.5\text{ h}$.
+- **Retrocesos** (cálculo de las diapositivas): $1 \times 20\% \times (120+160+2) = 56.4\text{ h}$ y $3 \times 65\% \times (280+80+240) = 1170\text{ h}$. *(Matiz matemático: si el $65\%$ falla en cada pasada geométrica, serían $0.65 + 0.65^2 + 0.65^3 = 1.35$ ciclos en vez de $1.95$.)* Total calendario $= 3433\text{ h}$ ($\approx 429$ días laborables $\approx 20$ meses).
+- **Tiempo trabajado efectivo**: $0.5+0.1+60+1+40+40+2+80+40+3 = 266.6\text{ h}$, más retrocesos $8.4 + 234 = 242.4\text{ h}$ $\Rightarrow$ Total trabajado $= 509\text{ h}$ ($\approx 64$ días reales).
+- **Process Cycle Efficiency (PCE)**:
+
+$$
+\text{PCE} = \frac{509\text{ h}}{3433\text{ h}} = 14.8\%
+$$
+
+En trabajo de conocimiento, la PCE suele estar entre el **$5\%$ y el $25\%$**. El diagnóstico muestra que el problema no es la lentitud del equipo: el $36\%$ ($1226\text{ h}$) es retrabajo y $1280\text{ h}$ son esperas entre cajas.
+
+### La Ley de Little en Kanban
+
+$$
+\text{WIP} = \text{Throughput} \times \text{Cycle Time} \qquad \Longleftrightarrow \qquad \text{Cycle Time} = \frac{\text{WIP}}{\text{Throughput}}
+$$
+
+- **Condición obligatoria**: el sistema debe ser **estable** en la ventana de medida (entran y salen ítems al mismo ritmo y el WIP ni crece ni decrece de forma apreciable). En un tablero que se está atascando, la fórmula da resultados sin sentido.
+- **Ejemplo numérico (4 semanas)**:
+
+| Semana | 1 | 2 | 3 | 4 | Resumen |
+| --- | --- | --- | --- | --- | --- |
+| **Terminados** | 11 | 13 | 12 | 12 | Total: **48** ($\text{Throughput} = 48/4 = 12\text{/sem}$) |
+| **En curso (viernes)** | 17 | 19 | 18 | 18 | Media: **18** ($\text{WIP} = 18$) |
+
+$$\text{Cycle Time} = \frac{18}{12} = 1.5\text{ semanas } (\approx 7.5\text{ días laborables})$$
+
+- **Palanca y advertencia clave**: si el equipo baja el límite de WIP de $18$ a $12$ y el throughput se mantiene, el *Cycle Time* baja a $1$ semana. Sin embargo, **la ley no garantiza que el throughput se mantenga ni establece causalidad** (solo relaciona las tres magnitudes; que el throughput suela subir algo por menos cambio de contexto es una observación empírica).
+
+### Ahorro de tiempo con DevOps y DORA
+
+Prácticas DevOps permiten objetivos como reducir un **$75\%$** el tiempo de entrega desde integración a producción en 3 meses, un **$33\%$** desde solicitud a producción en 6 meses y un **$50\%$** los incidentes en 12 meses. El **DORA's State of DevOps Report** (Google Cloud) es el estudio de referencia sobre este impacto.
+
+## 4. Las 6 Prácticas Fundamentales (*Core Practices*)
+
+Suelen resumirse en 3 (*limita el trabajo, visualiza y mejora*), pero formalmente son **6**:
+
+### Práctica 1: Limitar el WIP
+
+> *"Kanban means: stop starting, start finishing."*
+> — *"Don't write more specs than you can code, don't code more than you can test and don't test more than you can deploy."* (Corey Ladas)
+
+- **Reglas iniciales para fijar el límite** (con $n$ personas):
+  1. Partir del **WIP actual** (o un poco por debajo).
+  2. **$2$ ítems por persona** (o por pareja si hacen *pair programming*).
+  3. **$2n - 1$** (variante algo más estricta).
+  4. **$n - 1$** (obliga a que siempre haya alguien ayudando a otro, fomentando el *swarming*).
+- **Cuando una columna se llena**: no se empieza nada nuevo (el límite es una **señal**). Se mira **aguas abajo (*downstream*)** y quien queda libre ayuda a desatascar la etapa siguiente. Las tarjetas **bloqueadas siguen contando para el límite** para que el bloqueo no quede escondido.
+- **Ejemplo 1 (1 programador, 3 proyectos de 30 días)**:
+  - *Secuencial (WIP = 1)*: entrega los días $30, 60, 90 \Rightarrow$ media **$60$ días**.
+  - *En paralelo (WIP = 3, sin pérdida por cambio de contexto)*: entrega los días $88, 89, 90 \Rightarrow$ media **$89$ días**.
+  - Trabajar secuencialmente reduce el tiempo medio en un **$33\%$** (y en realidad aún más por el cambio de contexto).
+- **Ejemplo 2 (la espera como desperdicio Lean)**: equipos con $5\text{–}8$ proyectos a la vez para "no estar parados" al esperar permisos o respuestas acaban tardando $2\text{–}3$ meses en proyectos de $2$ semanas. Lo correcto es hacer visible la espera, atacar el cuello de botella y no llenarlo con más trabajo.
+
+### Práctica 2: Visualizar
+
+El tablero Kanban muestra el flujo de izquierda a derecha, evoluciona con el equipo, puede usar *buffers* y requiere **políticas explícitas** de paso entre columnas.
+
+```mermaid
+flowchart LR
+    PRI["Pri (Top 3)"] --> DEV_D["Desarrollo [5] - En curso"]
+    DEV_D --> DEV_H["Desarrollo - Hecho (señal pull)"]
+    DEV_H --> RAT["Ready for AT (cola)"]
+    RAT --> TEST_D["Pruebas Sistema [3] - En curso"]
+    TEST_D --> DEP["Listo para Deploy"]
+    EXP["Carril Emergency fixes / Expedite [1]"] -.->|"Fast lane"| DEP
+```
+
+- **Mecánica del tablero**:
+  - **Subcolumnas *En curso* y *Hecho***: lo terminado espera en *Hecho* hasta que la columna siguiente tira de ello (**señal de pull**), pero **sigue contando para el límite de su columna**.
+  - **Colas explícitas** (`Ready for AT`): hacen visible el trabajo en espera.
+  - **Clases de servicio**: **Urgente (*Expedite*)** en un carril rápido (*fast lane*) con su propio límite (p. ej. `[1]`), **Estándar** y **Fecha objetivo**.
+  - **Bugs**: se tratan como tareas de primera clase visibles en el tablero y se resuelven cuanto antes.
+  - **Lead Time**: permite hacer predicciones fiables (*«entregamos una historia en 7 días»*) sin necesidad de estimaciones por iteración.
+- **Kanban para equipos Scrum**: divide *In Progress* en `Working on`, `Ready for Review` (cola) y `Review`, y divide *Done* en `Ready for Delivery` y `Done` (tras la Sprint Review), con carriles superiores para Sprints y Releases.
+
+#### Los 7 tableros de ejemplo (*Never copy, only improve*, Mattias Skarin)
+
+| Tablero | Contexto y diseño | A favor / En contra |
+| --- | --- | --- |
+| **Proceso definido** | Especialistas + PO; columnas *En curso/Hecho*, políticas al pie de cada columna y cola en Despliegue. | **+** Políticas claras, WIP limitado, colas de listos. **-** La columna *Nuevo* puede volverse un caos sin responsable. |
+| **Varios clientes** | Soluciones a medida; carril separado para *Incidencias de producción*, columna *Estimación* y colores por clase de servicio. | **+** Proyectos visibles y estimación bajo demanda. **-** Tentación de marcar todo como "con fecha". |
+| **Previsión de entrega** | Selección en 2 pasos (piezas $\le 5$ días); en *En curso* las tareas se colocan bajo el día (L–V) en que se espera terminar. | **+** Fecha visible y aprendizaje de ciclo. **-** Exige disciplina diaria y puede usarse para presionar. |
+| **Kanban multinivel** | Varios equipos; **límites anidados**: peticiones `[9]`, funcionalidades `[5]`, desarrollo `[3]`. | **+** Sincroniza especialistas y generalistas. **-** Requiere un tablero físico muy grande. |
+| **Admin. de sistemas** | Flujo vertical de abajo arriba por prioridad; **límite compartido `[8]`** entre producción, releases y proyectos. | **+** Prioridad visible y WIP equilibrado. **-** Peticiones nuevas pueden descontrolarse. |
+| **Soporte 2º nivel** | Trabajo complejo tras 1º nivel; **un carril por clase de servicio con su SLA** (p. ej., 2, 3 o 5 días), incidencias arriba. | **+** Urgencias visibles y expectativa clara de tiempo (en 1º nivel hay colas de espera externa). |
+| **Equipo de marketing** | Trabajo no software; **dos tableros**: ideas (frías $\rightarrow$ calientes) y ejecución con columna *En terceros*. | **+** Muestra envejecimiento de ideas y bloqueos externos. **-** Riesgo de exceso de administración. |
+
+### Práctica 3: Gestionar el flujo — Diagrama de Flujo Acumulativo (CFD)
+
+Muestra tarjetas acumuladas (eje vertical) frente al tiempo (eje horizontal) en bandas por etapa. Permite leer visualmente **WIP** (altura vertical de la banda), **Cycle Time** aproximado (distancia horizontal entre entrada y salida de la zona activa) y **Throughput** (pendiente).
+
+| Patrón en el CFD | Qué indica | Acción recomendada |
+| --- | --- | --- |
+| **Bandas paralelas** | Flujo estable (entra y sale al mismo ritmo). | Escenario ideal; buscar reducir tiempos de ciclo. |
+| **Banda que se estrecha** | Sale más rápido de lo que entra. | Redistribuir capacidad para evitar ociosidad excesiva. |
+| **Banda que se ensancha** | Entra más de lo que sale: **cuello de botella**. | Ajustar límites de WIP y evitar multitarea. |
+| **Línea plana** | No entran ni salen tareas (parada/bloqueo). | Investigar el bloqueo en esa etapa. |
+| **Banda que desciende** | **Diagrama erróneo** (las tarjetas no desaparecen). | Corregir la recolección de datos. |
+
+### Práctica 4: Explicitar las políticas
+
+- **Definition of Done (DoD)**: p. ej. código revisado, tests unitarios aprobados, documentación actualizada y aceptación del PO.
+- **Classes of Services**: reglas de prioridad y límites propios por clase (Urgente/*Expedite*, valor para cliente, deuda técnica).
+- **Service Level Agreements (SLA)**: tiempos máximos esperados (p. ej. *Expedite* $< 24\text{ h}$, estándar $\le 5\text{ días}$).
+
+### Prácticas 5 y 6: Retroalimentación y Mejora colaborativa
+
+- **Ritmo y cadencia (*heartbeat*)**: como señalan Mary y Tom Poppendieck, una cadencia regular establece la capacidad predecible del equipo.
+- **Day Standups**: sustituyen las preguntas de Scrum por foco en el flujo: *¿Qué nos está entorpeciendo? ¿Cómo está ejecutándose el flujo? ¿Qué podemos mejorar?*
+- **Retrospectivas**: apoyadas en métricas reales del flujo y herramientas como la estrella de mar.
+
+## Resumen rápido para repasar
+
+> *"Kanban is a gateway drug to lean."* (Chris Hefley)
+
+- **6 beneficios clave**: centrarse en la calidad, reducir el WIP, entregar con más frecuencia, equilibrar demanda y rendimiento, priorizar efectivamente y atacar fuentes de variabilidad.
+- **Fórmula de Little**: $\text{WIP} = \text{Throughput} \times \text{Cycle Time}$ (solo en **sistema estable**; no implica causalidad).
+- **VSM**: $\text{PCE} = \frac{\text{Tiempo trabajado}}{\text{Tiempo calendario}}$ ($5\%\text{–}25\%$ típico; identificar esperas y *loop backs*).
+- **4 Principios**: Comprensión, Acuerdo, Respeto, Liderazgo.
+- **6 Prácticas**: Limitar WIP, Visualizar, Gestionar flujo (CFD), Explicitar políticas (DoD, CoS, SLA), Retroalimentación, Mejora colaborativa.
+
+<ShowcaseProfile
+  entries={[
+    {
+      name: 'Xabi',
+      picture: 'https://avatars.githubusercontent.com/u/114141049?v=4',
+      href: 'https://github.com/Xabiguitian',
+      description: '© 2026 licensed under CC BY 4.0',
+    },
+  ]}
+/>
