@@ -1,0 +1,152 @@
+---
+title: "Tema 6: eXtreme Programming (XP)"
+description: Filosofía de Kent Beck, comparación con Scrum, los 5 valores, los 14 principios, las 13 prácticas principales, las 11 prácticas corolario (como los Cinco Por Qué), el equipo XP completo y los retos para Recursos Humanos.
+---
+
+import { ShowcaseProfile } from 'starlight-showcases';
+
+> *"I'm not a great programmer; I'm just a good programmer with great habits."* (Kent Beck)
+
+## 1. Contextualización, Filosofía y Comparación con Scrum
+
+**eXtreme Programming (XP)** fue formulada por **Kent Beck** (creador de TDD, cocreador de JUnit con Erich Gamma, uno de los 17 firmantes del Manifiesto Ágil y miembro de Facebook entre 2011 y 2019) durante el proyecto *Chrysler Comprehensive Compensation System (C3)* y publicada en *Extreme Programming Explained: Embrace Change* (1999; 2ª ed. 2005).
+
+### Filosofía y *Being eXtreme*
+
+- **Cambio social**: XP consiste en abandonar hábitos defensivos (*«yo sé más que nadie, déjenme solo»*) y abrirse a la comunidad de trabajo para escribir buen código que sea bueno para el negocio.
+- **Dar el 100 % (*Being eXtreme*)**: reservarse un $20\%$ de esfuerzo por si algo falla no protege a nadie; cuando un proyecto fracasa, no haberlo dado todo tampoco consuela. Actuar como si tiempo, dinero y habilidades fueran suficientes fomenta creatividad y diseño evolutivo.
+- **Lo que controlamos**: solo controlamos nuestro propio comportamiento y comunicar la realidad con claridad, no gestionar expectativas ajenas.
+- **Metáfora de conducir**: conducir no es fijar el volante recto, sino hacer **pequeñas correcciones continuas**. Los clientes conducen el **contenido** del sistema y el equipo conduce el **proceso** para afrontar los cambios inevitables (requisitos, diseño, negocio, tecnología, equipo).
+
+### Definición original (2000) y matizaciones (2005)
+
+- **Definición original**: *"XP es una metodología ligera para equipos pequeños o medianos que desarrollan software frente a requisitos poco concretos o que cambian rápidamente."*
+- **Matizaciones de la 2ª edición (2005)**:
+  1. **Ligera**: solo haces lo necesario para crear valor al cliente.
+  2. **Gestiona limitaciones de desarrollo**: no cubre presupuestos, *portfolio* ni ventas, ni es una lista mágica de reglas.
+  3. **Escala a cualquier tamaño**: sus valores y principios aplican a cualquier escala adaptando las prácticas.
+  4. **También en requisitos estables**: ha tenido éxito en proyectos sin requisitos volátiles.
+
+### XP frente a Scrum y diferencias con otras metodologías
+
+| Aspecto | eXtreme Programming (XP) | Scrum |
+| --- | --- | --- |
+| **Prácticas técnicas** | Prescribe ingeniería concreta (TDD, refactorización, Pair Programming, CI). | **No** prescribe prácticas técnicas. |
+| **Duración de iteraciones** | **1 a 2 semanas**. | **2 a 4 semanas**. |
+| **Interacción con cliente** | Cliente presente de forma continua. | **Product Owner** representa al cliente. |
+| **Gestión del cambio** | Acepta cambios en cualquier momento. | Focaliza cambios entre sprints. |
+| **Roles** | Flexibles (funciones, no puestos). | Roles fijos (PO, SM, Equipo). |
+| **Lanzamientos** | Pequeños y frecuentes (hasta diarios). | Al final de cada sprint. |
+
+XP se distingue además por sus **4 elementos** (filosofía de 5 valores, cuerpo de prácticas, principios puente y comunidad), planificación incremental evolutiva, confianza en pruebas automatizadas (escritas por programadores, clientes y testers) y confianza en el código fuente, las pruebas y la comunicación oral como documentación viva.
+
+## 2. Los 5 Valores de XP
+
+Las **prácticas** son lo que hacemos a diario; los **valores** son las raíces que nos dicen por qué nos gusta o disgusta una situación:
+
+1. **Comunicación**: lo más importante; ante un problema suele haber alguien que sabe la solución, pero el conocimiento no llega a quien puede aplicarla.
+2. **Sencillez**: el valor **intelectualmente más exigente**. Construir hoy el sistema más sencillo que resuelva el problema de hoy (*«¿Cuál es la cosa más sencilla que podría funcionar?»*), eliminando complejidad innecesaria sin dejar de cubrir las necesidades. Equilibra y facilita la comunicación.
+3. **Feedback**: las directrices previas a la experiencia duran poco porque el contexto cambia; el feedback temprano y concreto nos acerca a los objetivos mejor que buscar la perfección teórica.
+4. **Coraje**: eficaz frente al miedo. Coraje para actuar cuando sabes el problema, coraje para esperar a que emerja cuando no lo sabes, coraje para tirar una solución errónea (sencillez) y decir la verdad (comunicación). Sin contrapeso es peligroso.
+5. **Respeto**: **el valor que sustenta a los cuatro anteriores**. Nadie tiene un valor intrínseco superior a otro; si el equipo no se respeta ni se preocupa por el proyecto, XP fracasa.
+
+## 3. Los 14 Principios de XP
+
+Los valores son demasiado abstractos para guiar el día a día; por eso Beck los traduce en **14 principios** puente hacia las prácticas:
+
+1. **Humanidad**: el software lo desarrollan personas. Necesitan 5 cosas: **seguridad básica** (sin miedo ni amenazas), **logros**, **pertenencia**, **crecimiento** e **intimidad** (entender y ser entendido), equilibrando individuo y equipo sin mezclar detalles privados que confundan.
+2. **Economía**: alguien paga nuestro trabajo. **Valor del dinero en el tiempo**: un euro hoy vale más que uno mañana (en un *e-commerce*, primero el carrito y luego el seguimiento de pedidos). Valora opciones futuras reutilizables sin invertir en flexibilidad especulativa.
+3. **Beneficio mutuo**: **el principio más importante y más difícil de cumplir**. Toda actividad debe beneficiar a todos (hoy y mañana). Ejemplo: documentación densa retrasa hoy para ayudar quizá mañana (mal); tests automáticos, refactorización y nombres coherentes ayudan hoy y a quien herede el código.
+4. **Similitud propia**: copiar la estructura de una solución que funciona a distintas escalas (escribir test $\rightarrow$ verlo fallar $\rightarrow$ hacerlo pasar se repite en TDD, en el ciclo semanal y en el trimestral). *Aviso*: que funcione aquí no garantiza que funcione en otro proyecto.
+5. **Mejora**: en software, *perfect* es un verbo, no un adjetivo (*«Perfect is the enemy of good»*, Voltaire). No esperes a la perfección para empezar: arquitectura simple y refactorizar luego; tests críticos primero y ampliar luego; modelo de datos que pide la historia actual.
+6. **Diversidad**: los equipos homogéneos son cómodos pero ineficaces; hace falta variedad de habilidades y perspectivas, viendo el conflicto entre dos diseños como oportunidad.
+7. **Reflexión**: analizar cómo y por qué trabajamos sin esconder errores; miedo, enfado o ansiedad son señales de que algo va mal.
+8. **Flujo**: entregar un flujo continuo de valor engranando actividades con incrementos más pequeños y frecuentes.
+9. **Oportunidad**: ver cada problema como ocasión de mejora y aprendizaje en lugar de limitarse a "sobrevivir".
+10. **Redundancia**: atacar problemas críticos con múltiples barreras a la vez (*pair programming* + equipo junto + CI frente a defectos); cuidado con eliminar redundancias que sí cumplen un propósito.
+11. **Fallo**: si no sabes cuál de tres caminos es el correcto, pruébalos: fallar rápido aporta conocimiento barato y seguro.
+12. **Calidad**: **la calidad no es una variable de control**. Rebajarla no acelera el proyecto sino que lo hace impredecible; exigir calidad alta suele adelantar entregas y motiva al equipo.
+13. **Pasos de bebé**: la sobrecarga de pasos pequeños es mucho menor que el tiempo perdido en grandes cambios abortados (materializado en TDD).
+14. **Aceptación de responsabilidad**: la responsabilidad no se impone, solo se acepta. Quien se apunta a una tarea la estima y responde de su diseño, código y pruebas, manteniendo alineadas autoridad y responsabilidad (*Malcolm Forbes*).
+
+## 4. Las 13 Prácticas Principales
+
+Son las prácticas recomendadas para arrancar con seguridad un proyecto XP (su interacción mutua amplifica los resultados):
+
+```mermaid
+flowchart TB
+    CT["Ciclo Trimestral (temas)"] --> CS["Ciclo Semanal (historias)"]
+    CS --> TDD["Test Primero (TDD): Test -> Código -> Refactor"]
+    TDD --> PP["Pair Programming + Diseño Incremental"]
+    PP --> CI["Integración Continua (<= 2 h) + Build <= 10 min"]
+    CI -->|"Software desplegable cada viernes"| CS
+```
+
+1. **Sentarse juntos** (*Humanidad, Flujo*): espacio abierto común para fomentar el contacto cara a cara, combinado con pequeños espacios personales para privacidad.
+2. **Equipo completo (*cross-functional*)** (*Humanidad, Diversidad*): todas las perspectivas dentro del equipo. Si supera **12–15 miembros**, se divide por áreas o funcionalidades manteniendo subequipos multidisciplinares. XP prefiere **equipos a tiempo parcial en varios proyectos** antes que personas repartidas en varios equipos (evita perder cohesión y cambios de contexto).
+3. **Espacio de trabajo informativo** (*Reflexión, Humanidad*): cualquiera que entre debe entender el estado real del proyecto en **15 segundos** mirando las paredes (*story cards* ordenadas y progreso), en un entorno limpio y cómodo.
+4. **Trabajo con energía** (*Humanidad, Calidad*): ritmo sostenible (*«quemarse hoy es desaprovechar los dos días siguientes»*). Ir a trabajar enfermo no ayuda; reservar bloques sin interrupciones (p. ej. 2 h fijas sin móvil ni notificaciones).
+5. **Pair Programming** (*Redundancia, Diversidad, Beneficio mutuo*): todo el código de producción con **dos personas en una misma máquina** dialogando sobre análisis, diseño y pruebas. Suelen emparejarse **5–6 horas al día** rotando parejas. Permite exploración individual, trayendo de vuelta la *idea* (no el código) para reimplementarla juntos.
+6. **Historias** (*Economía, Beneficio mutuo*): unidades de funcionalidad visibles para el cliente con estimación temprana. XP critica la palabra «requisito» por absolutista. Regla 80/20 (un $10\%$–$20\%$ da el $80\%$ del valor), mejor en fichas físicas sobre pared. Como ilustra el dilema **Ferrari (150.000) vs. monovolumen (25.000)**, el valor depende siempre de las **restricciones reales** (*llevar 5 hijos* frente a *ir a 200 km/h*).
+7. **Ciclo semanal** (*Similitud propia, Flujo*): reunión de 1 hora al inicio de semana (p. ej. lunes: 15 min revisión de la semana previa, 20 min selección por valor, 15 min desglose en tareas y autoasignación/estimación, 10 min margen y tests de aceptación). Todos se enfocan en llegar al viernes con **software desplegable** (si el miércoles se ve que no da tiempo, se priorizan las historias clave).
+8. **Ciclo trimestral** (*Similitud propia, Reflexión*): planificar por **temas** cada trimestre, alinear con el negocio y proveedores y detectar limitadores externos sin perderse en el detalle semanal.
+9. **Distensión / Margen (*Slack*)** (*Beneficio mutuo, Fallo / Mejora, Oportunidad, Humanidad*): incluir tareas menores prescindibles para cumplir compromisos clave. Incluye la **Semana Geek** (típicamente el **$20\%$** del tiempo para explorar tecnologías o ideas propias, como el 20 % de Google con Gmail/Maps o los *ShipIt Days* de 24 h de Atlassian).
+10. **Construcción en 10 minutos** (*Flujo, Pasos de bebé*): compilar y ejecutar toda la suite de pruebas en **10 minutos o menos**; si tarda más, se ejecutará con menos frecuencia.
+11. **Integración Continua** (*Flujo, Redundancia, Pasos de bebé*): integrar y probar **sin esperar más de dos horas** (*divide, vence e integra*). Estrategias: *feature branches* cortas, momentos fijados de integración, integración síncrona y automatización (Jenkins, GitHub Actions, GitLab CI/CD).
+12. **Test primero (TDD)** (*Pasos de bebé, Similitud propia, Calidad*): escribir pruebas automáticas que fallen antes de cambiar código. Fomenta cohesión (si es difícil probar, falla el diseño) siguiendo el ciclo *test $\rightarrow$ codificar $\rightarrow$ refactorizar*.
+13. **Diseño incremental** (*Mejora, Economía, Pasos de bebé*): invertir cada día en un diseño excelente proporcional a las necesidades actuales.
+
+## 5. Las 11 Prácticas Corolario
+
+Son prácticas avanzadas que conviene implantar solo tras consolidar las principales (p. ej., despliegue diario sin CI sólida genera inestabilidad):
+
+1. **Cliente real involucrado** (*Beneficio mutuo, Humanidad*): integrar en el equipo a quienes dependerán del sistema. Respuestas a las dos críticas clásicas:
+   - *Sobreajuste a un cliente*: **«Es más fácil generalizar un sistema que funciona que especializar uno que no resuelve el problema de nadie»** (mitigado con diseño modular).
+   - *La Fábrica de Salchichas* (*«si el cliente viera lo caótico que es, no confiaría»*): los clientes ya lo saben o lo sabrán; la transparencia ahorra el tiempo de ocultar problemas.
+2. **Despliegue incremental** (*Pasos de bebé, Flujo, Fallo*): al sustituir un sistema *legacy* (p. ej., banco migrando de COBOL a Java), transferir la carga gradualmente ejecutando ambos en paralelo (primero cuentas de empleados verificando consistencia) en lugar de cambiar todo de golpe.
+3. **Continuidad del equipo** (*Humanidad, Beneficio mutuo*): **las personas no son *Plug&Play***. Tratarlas como "recursos de programación" intercambiables busca una **falsa micro-eficiencia** contable que destruye la **macro-eficiencia** por adaptación, pérdida de contexto y desmotivación.
+4. **Reducción de equipos** (*Economía, Oportunidad, Mejora*): del *Toyota Production System*: un equipo de 6 que mejora su CI/pruebas puede mantener la carga con 5, liberando a una persona al 50 % para arrancar otro equipo. Dejar carga desigual ayuda a ver capacidad sobrante.
+5. **Análisis de Causas Raíz** (*Reflexión, Mejora, Calidad*): ante un defecto: (1) test de sistema que lo reproduzca, (2) test unitario mínimo, (3) corregir hasta pasar ambos, y (4) aplicar los **Cinco Por Qué** de Taiichi Ohno.
+   - *Ejemplo (servidor caído)*: 1) sobrecargado $\rightarrow$ 2) sin límite de conexiones $\rightarrow$ 3) no se configuró al instalar $\rightarrow$ 4) no había documentación $\rightarrow$ 5) **no se revisó por falta de checklist**. Solución: crear y usar el checklist.
+6. **Código compartido** (*Aceptación de responsabilidad, Redundancia*): cualquiera puede mejorar cualquier parte del código en cualquier momento; exige **Pair Programming** e **Integración Continua** como prerrequisitos para evitar irresponsabilidad.
+7. **Codificar y probar** y **8. Base de código única** (*Sencillez, Economía*): código y pruebas son los artefactos permanentes (el resto se genera de ellos); mantener **un único flujo de código** (ramas temporales de pocas horas) y sustituir múltiples versiones por configuración.
+9. **Despliegue diario** (*Flujo, Pasos de bebé, Calidad*): poner en producción cada noche (cualquier diferencia local-producción es riesgo). Prerrequisitos: muy pocos defectos al año, automatización con *rollback* y confianza mutua. Preferible 12 entregas anuales que 1 entrega + 11 parches.
+10. **Alcance negociado en los contratos** (*Beneficio mutuo, Economía*): fijar tiempo, coste y calidad mediante contratos cortos y negociar el alcance de forma continua.
+11. **Pago por uso** (*Economía, Beneficio mutuo*): cobrar por uso real convierte el dinero en feedback directo; *pay-per-release* alinea mal los intereses y la suscripción es un punto intermedio.
+
+## 6. El Equipo XP Completo y Recursos Humanos
+
+Los roles describen **funciones**, no puestos fijos:
+- **Testers**: ayudan al cliente a escribir pruebas de sistema y forman al equipo (los errores triviales ya los filtran los programadores con TDD).
+- **Diseñadores de interacción**: analizan al usuario, escriben historias y refinan la interfaz sin sustituir conversaciones reales.
+- **Arquitectos**: lideran refactorizaciones grandes y pruebas de estrés, **programando también** para asumir las consecuencias.
+- **Programadores**: estiman, prueban, implementan, automatizan y mejoran el diseño con habilidades sociales.
+- **Gestores de proyecto**: facilitan comunicación, actúan como *historiadores* del equipo y conectan personas sin ser cuello de botella.
+- **Gestores de producto**: escriben historias, seleccionan temas y priorizan ante sobrecarga.
+- **Ejecutivos**: aportan coraje, confianza, responsabilidad y objetivos globales.
+- **Escritores técnicos**: documentan (tutoriales, manuales, vídeo) al implementarse cada funcionalidad y dan feedback temprano.
+- **Usuarios**: ayudan a escribir/elegir historias y toman decisiones de dominio.
+
+### Retos para RR. HH. y evolución de roles
+
+- **Evaluaciones**: RR. HH. mide logros individuales, pero XP mide el rendimiento del equipo (*¿cómo evaluar individualmente el pair programming?*). Un perfil valioso actúa con respeto, encaja, toma iniciativa y cumple compromisos.
+- **Contratación**: XP valora más las **habilidades sociales** (prefiere un programador competente y sociable a un genio solitario); la mejor entrevista es **trabajar un día con el equipo**.
+- **Evolución**: al principio los roles fijos ayudan a aprender hábitos nuevos; en equipos maduros los roles se vuelven flexibles manteniendo alineadas autoridad y responsabilidad.
+
+## Resumen rápido para repasar
+
+- **5 Valores**: Comunicación, Sencillez (el más exigente intelectualmente), Feedback, Coraje, Respeto (sustenta a los demás).
+- **14 Principios**: destacar Beneficio mutuo (el más importante y difícil), Calidad (no es variable de control), Pasos de bebé (TDD) y Aceptación de responsabilidad.
+- **13 Prácticas Principales**: Build $\le 10\text{ min}$, CI $\le 2\text{ h}$, Pair Programming (5–6 h/día), Semana Geek ($20\%$), Ciclo semanal/trimestral, Espacio informativo (15 s), TDD, Diseño incremental.
+- **11 Prácticas Corolario**: Cinco Por Qué, Continuidad (falsa micro-eficiencia), Fábrica de Salchichas, Base de código única, Despliegue diario.
+
+<ShowcaseProfile
+  entries={[
+    {
+      name: 'Xabi',
+      picture: 'https://avatars.githubusercontent.com/u/114141049?v=4',
+      href: 'https://github.com/Xabiguitian',
+      description: '© 2026 licensed under CC BY 4.0',
+    },
+  ]}
+/>
