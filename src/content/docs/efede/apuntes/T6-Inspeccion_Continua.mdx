@@ -1,0 +1,134 @@
+---
+title: "Tema 6: Inspección Continua (SonarQube)"
+description: Calidad interna frente a externa, Clean as You Code, análisis estático con SonarQube, las 3 cualidades y letras A-E, cobertura con JaCoCo, Security Hotspots frente a Vulnerabilities, Quality Gate y SonarQube for IDE.
+---
+
+import { ShowcaseProfile } from 'starlight-showcases';
+
+> La Integración Continua pregunta *«¿funciona?»*; la Inspección Continua pregunta *«¿tiene buena calidad?»*. Ambas respuestas llegan juntas a la Merge Request antes de aprobar nada.
+
+## 1. Calidad Interna, Auditorías y *Clean as You Code*
+
+El software tiene **calidad externa** (hace lo que debe; visible para usuarios y testers) y **calidad interna** (robusto, legible, consistente, modificable). La calidad interna **no tiene defensor natural**: nadie se queja hasta que cada cambio cuesta el triple de tiempo, y la mayor parte del coste del software ocurre en mantenimiento.
+
+Las auditorías periódicas fracasan por cuatro razones: llegan semanas después (nadie recuerda por qué escribió así), acumulan cientos de hallazgos (un muro, no una lista de tareas), llegan cerca de una entrega y carecen de un estándar objetivo compartido. La **Inspección Continua** automatiza esa revisión en cada cambio.
+
+### *Clean as You Code* y las 4 definiciones de *New Code*
+
+Medir 3.412 problemas históricos desmotiva. **Clean as You Code** juzga **solo el código nuevo o modificado**: si cada cambio es limpio, el proyecto entero mejora sin parar a limpiar. Por ello, un proyecto puede ser `D` en *Overall Code* y `A` en *New Code* (la segunda letra mide si lo estás mejorando o empeorando).
+
+| Definición de *New Code* | Qué abarca |
+| --- | --- |
+| **Previous version** | Todo lo cambiado desde el último número de versión / tag (en el curso, cada iteración). |
+| **Number of days** | Cambios en los últimos $n$ días (por defecto 30, máx. 90). |
+| **Specific analysis** | Todo desde un análisis concreto tomado como línea base. |
+| **Reference branch** | Todo lo que difiere de otra rama (normalmente `main`). En una **Merge Request**, *New Code* es automáticamente el diff respecto a la rama destino. |
+
+## 2. SonarQube: Cualidades, Letras y Cobertura
+
+**SonarQube** realiza **análisis estático** (lee el código **sin ejecutarlo**) en ~30 lenguajes (Java y JS/TS en el proyecto) y guarda historial temporal. Familia de productos: *Server*, **Community Build** (el de la facultad, con plugin de ramas/MRs), *Cloud* y **SonarQube for IDE** (antes *SonarLint*).
+
+### Las tres cualidades y el cálculo de letras (A–E)
+
+| Cualidad (etiqueta anterior) | Pregunta que responde | Cálculo de la letra |
+| --- | --- | --- |
+| **Reliability** (*Bugs*) | ¿Se comportará correctamente bajo las condiciones soportadas? | Gana el **peor issue**: A (0), B ($\ge 1$ minor), C ($\ge 1$ major), D ($\ge 1$ critical), E ($\ge 1$ blocker). |
+| **Security** (*Vulnerabilities*) | ¿Puede ser explotado por quien no debería? | Igual que Reliability (gana el **peor issue**). |
+| **Maintainability** (*Code Smells*) | ¿Podrá el siguiente desarrollador leerlo y cambiarlo sin miedo? | **Ratio de deuda técnica** $=$ tiempo estimado de remediación $\div$ ($30\text{ min/línea} \times \text{líneas}$): A $\le 5\%$, B $5\text{–}10\%$, C $10\text{–}20\%$, D $20\text{–}50\%$, E $> 50\%$. |
+
+Severidades actuales: `Blocker`, `High`, `Medium`, `Low`, `Info` (modelo anterior: `Blocker`, `Critical`, `Major`, `Minor`, `Info`). La deuda técnica en días no es un presupuesto exacto, sino un orden de magnitud para observar la tendencia.
+
+### Integración en Maven y el mito de la cobertura al 0 %
+
+El scanner Maven (`org.sonarsource.scanner.maven`) se ejecuta **después** de `mvn -B clean verify` porque necesita clases compiladas e informes:
+
+```xml
+<!-- Plugin de JaCoCo en pom.xml para generar cobertura -->
+<plugin>
+  <groupId>org.jacoco</groupId>
+  <artifactId>jacoco-maven-plugin</artifactId>
+  <executions>
+    <execution><goals><goal>prepare-agent</goal></goals></execution>
+    <execution><id>report</id><goals><goal>report</goal></goals></execution>
+  </executions>
+</plugin> <!-- Genera target/site/jacoco/jacoco.xml -->
+```
+
+```xml
+<!-- Propiedades de SonarQube en pom.xml -->
+<properties>
+  <sonar.host.url>https://sonar.fic.udc.es</sonar.host.url>
+  <sonar.projectKey>es.udc.fi.dc.fd:travel-planner</sonar.projectKey>
+  <sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
+  <sonar.exclusions>**/generated/**,**/node_modules/**</sonar.exclusions>
+  <sonar.sourceEncoding>UTF-8</sonar.sourceEncoding>
+</properties>
+```
+
+```bash
+mvn -B clean verify
+mvn -B sonar:sonar -Dsonar.token=$SONAR_TOKEN
+# En MR, Jenkins añade: -Dsonar.pullrequest.key, .branch y .base
+```
+
+:::caution[«Sonar dice que tenemos 0 % de cobertura»]
+**SonarQube no ejecuta tests ni mide cobertura**: solo lee `jacoco.xml` producido por **JaCoCo** durante `mvn verify`. Si falta JaCoCo, no se genera XML, se usó `-DskipTests` o se ejecutó `sonar:sonar` antes de `verify`, marcará `0 %`. Además, `sonar.exclusions` solo es honesto para código no escrito por ti (generado, `node_modules`).
+:::
+
+### Security Hotspots frente a Vulnerabilities
+
+- **Vulnerability**: defecto de seguridad probado (inyección SQL, credencial *hardcoded*). Penaliza *Security* de inmediato; **se corrige en código**.
+- **Security Hotspot**: código sensible que necesita **revisión humana** (elección criptográfica, CORS permisivo, desactivar CSRF en Spring Security). No es una acusación, sino una pregunta; **se revisa y se marca** como *Safe*, *Acknowledged* o *Fixed* (marcarlo *Safe* sin leerlo invalida el control).
+
+## 3. Dashboard, Quality Gate y Análisis en el Editor
+
+### Vistas del dashboard
+
+- **New Code** (portada por defecto, decide el gate) frente a **Overall Code** (contexto histórico).
+- **Issues**: filtrable por calidad, severidad, regla, autor y si es nuevo; incluye **«Why is this an issue?»** con explicación de la regla, ejemplo correcto y estándar.
+- **Security Hotspots**, **Measures** (métricas hasta nivel de archivo) y **Activity** (tendencia temporal entre iteraciones: *¿mejor o peor?*).
+
+### Quality Gate (*Sonar way* vs. FDD) y dos veredictos simultáneos
+
+El **Quality Gate** es binario (**Passed** / **Failed**) sobre *New Code* y bloquea la Merge Request igual que un test fallido. Ejemplo real visto en clase: `main` puede **fallar** el gate (20 issues nuevos, 0 % hotspots revisados) mientras la **MR #1 lo pasa** porque solo se juzga lo que esa rama modificó.
+
+| Condición sobre *New Code* | *Sonar way* (defecto) | Curso (FDD) |
+| --- | --- | --- |
+| **New issues** | `0` | $\le 5$ |
+| **Hotspots reviewed** | `100 %` | $\ge 90\%$ |
+| **Coverage** | $\ge 80\%$ | $\ge 60\%$ |
+| **Duplicated lines** | $\le 3\%$ | $\le 15\%$ |
+| **Maintainability / Blocker** | — | `C` o mejor / `0` blockers |
+
+```mermaid
+flowchart LR
+    MR["Abrir Merge Request"] --> JEN["Jenkins: mvn clean verify + JaCoCo"]
+    JEN --> SON["SonarQube analiza el diff"]
+    SON --> QG{"Quality Gate"}
+    QG -->|"Passed + Tests OK"| OK["Lista para aprobar y fusionar"]
+    QG -->|"Failed"| BLK["MR bloqueada hasta corregir o justificar"]
+```
+
+### Falsos positivos y SonarQube for IDE
+
+- **Estados de un issue**: `Open` (sin revisar), **`Accepted`** (cierto, elegimos no cambiarlo), **`False positive`** (la herramienta se equivoca) y `Fixed` (automático cuando desaparece). Los dos intermedios silencian la regla en el gate, así que **exigen justificación escrita** (el servidor registra quién y cuándo lo cerró; desactivar reglas o silenciar sin motivo penaliza).
+- **SonarQube for IDE (SonarLint)**: al **vincularlo (*bind*)** en VS Code al servidor con tu token personal, aplica **exactamente las mismas reglas del equipo** mientras tecleas, antes del `push`.
+
+## Resumen rápido para repasar
+
+- **Clean as You Code**: juzga solo el código nuevo (`Previous version` en el curso); *Overall Code* es contexto.
+- **Cobertura**: la genera **JaCoCo** (`jacoco.xml`) en `mvn verify`; SonarQube solo lee el informe.
+- **Vulnerability** se corrige; **Security Hotspot** se revisa manualmente.
+- **Quality Gate**: veredicto binario sobre *New Code* que bloquea la MR; `Accepted` y `False positive` requieren justificación escrita.
+- **SonarQube for IDE** en modo conectado (*bound*) detecta los problemas antes del `push`.
+
+<ShowcaseProfile
+  entries={[
+    {
+      name: 'Xabi',
+      picture: 'https://avatars.githubusercontent.com/u/114141049?v=4',
+      href: 'https://github.com/Xabiguitian',
+      description: '© 2026 licensed under CC BY 4.0',
+    },
+  ]}
+/>

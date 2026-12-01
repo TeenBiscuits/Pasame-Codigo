@@ -1,0 +1,59 @@
+---
+title: Herramientas de Desarrollo
+description: Domina la tubería moderna de desarrollo software (FD) en 4º GEI (UDC). IDEs, Git, gestión de incidencias, Maven y Gradle, integración e inspección continua y agentes de IA en el editor.
+prev:
+  link: /intro
+  label: Índice de Asignaturas
+tableOfContents: false
+---
+
+import { LinkCard } from '@astrojs/starlight/components';
+
+> Domina la tubería moderna de desarrollo software (FD): IDEs, Git, gestión de incidencias, Maven y Gradle, integración e inspección continua y agentes de IA en el editor.
+
+:::note
+Estos apuntes recogen el temario completo de **Ferramentas de Desenvolvemento (FD)** (4º curso del Grado en Enxeñería Informática de la FIC, UDC, impartida por Javier Parapar), cubriendo la tubería de desarrollo de extremo a extremo que se aplica en prácticas coordinadas con [Metodologías de Desarrollo](/med/).
+:::
+
+## Apuntes
+
+<LinkCard
+  title="Tema 0: Presentación y Fundamentos DevOps"
+  href="/efede/apuntes/t0-presentacion_y_devops/"
+  description="La tubería completa del desarrollo software, evidencia de los informes State of DevOps 2026 y DORA 2025, la brecha de confianza y las 4 métricas DORA."
+/>
+<LinkCard
+  title="Tema 1: Entornos de Desarrollo Integrados (IDEs)"
+  href="/efede/apuntes/t1-ides/"
+  description="VS Code y soporte Java: modelo semántico frente a texto plano, navegación avanzada, snippets, refactorización, depuración con 5 tipos de breakpoints, Hot Code Replace, testing y configuración compartida."
+/>
+<LinkCard
+  title="Tema 2: Control de Versiones (Git)"
+  href="/efede/apuntes/t2-control_de_versiones/"
+  description="Snapshots frente a deltas, ciclo de 3 estados, mensajes de commit, git bisect, reset frente a revert, ramas, merge y rebase, Git-flow frente a Trunk-based development y revisión de código."
+/>
+<LinkCard
+  title="Tema 3: Gestión de Incidencias (Issue Tracking)"
+  href="/efede/apuntes/t3-issue_tracking/"
+  description="Redmine como memoria compartida del equipo: campos de una issue, máquina de estados, subtareas frente a relaciones, registro de tiempo, versiones, wiki/documentos y enlace con Git."
+/>
+<LinkCard
+  title="Tema 4: Automatización de la Construcción (Build Automation)"
+  href="/efede/apuntes/t4-build_automation/"
+  description="El build reproducible como programa: Maven (GAV, ciclos de vida, fases y goals), seguridad y resolución de dependencias (Maven vs npm, lockfiles) y Gradle con version catalogs."
+/>
+<LinkCard
+  title="Tema 5: Integración Continua (CI)"
+  href="/efede/apuntes/t5-integracion_continua/"
+  description="De la integración tardía al feedback continuo, regla stop the line, Jenkins end-to-end con GitLab, Pipeline as Code (Jenkinsfile y .gitlab-ci.yml) y diagnóstico de builds en rojo."
+/>
+<LinkCard
+  title="Tema 6: Inspección Continua (SonarQube)"
+  href="/efede/apuntes/t6-inspeccion_continua/"
+  description="Calidad interna, Clean as You Code, análisis estático con SonarQube, las 3 cualidades y sus letras, cobertura con JaCoCo, Security Hotspots vs Vulnerabilities, Quality Gate y SonarQube for IDE."
+/>
+<LinkCard
+  title="Tema 7: Agentes de IA en el Editor"
+  href="/efede/apuntes/t7-agentes_ia_en_el_editor/"
+  description="El bucle del agente, modos de ejecución y git worktrees, harness vs modelo, permisos y sandboxing, flujo Plan-Implement-Review, instrucciones/skills/MCP, prompt injection y revisión humana."
+/>

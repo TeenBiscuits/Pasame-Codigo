@@ -1,0 +1,205 @@
+---
+title: "Tema 2: Control de Versiones (Git)"
+description: Snapshots frente a deltas, ciclo de 3 estados, diffs y Conventional Commits, git bisect, reset frente a revert, ramas, merge y rebase, Git-flow frente a Trunk-based development, flujo del curso y code review.
+---
+
+import { ShowcaseProfile } from 'starlight-showcases';
+
+> El control de versiones es la columna vertebral de la tubería: el tracker enlaza con sus commits, el build corre sobre un checkout, la CI se dispara con un push y el análisis informa por rama.
+
+## 1. SCM y Sistemas Centralizados frente a Distribuidos
+
+Conviene distinguir dos conceptos bajo las siglas **SCM**:
+- **Software Configuration Management**: disciplina amplia que cubre control de revisiones, *baselines* y ramas, colaboración, seguimiento de defectos, control de configuración, *build management* y gestión de entornos.
+- **Source Code Management**: la herramienta nuclear que da al equipo colaboración sin pisarse, historial completo, *release notes* fiables, documentación/tests versionados con el código y notificaciones de cambios.
+
+### Centralizados vs. Distribuidos
+
+| Aspecto | Centralizado (CVS, Subversion, Perforce) | Distribuido (Git, Mercurial, Bazaar) |
+| --- | --- | --- |
+| **Dónde está el historial** | En un único servidor; tu máquina solo tiene una copia de trabajo. | Cada clon es un **repositorio completo** con todo el historial. |
+| **Trabajo sin red** | Sin servidor no hay `log`, ni `diff`, ni `commit`. | Haces commits, ramas, búsquedas y `bisect` en local; haces `push` cuando quieres compartir. |
+| **Impacto práctico** | Hacer commit es un acto público inmediato. | Puedes hacer commits pequeños mientras piensas y compartir un historial limpio. |
+
+### Buenos hábitos antes de los comandos
+
+1. **Un commit, un propósito**: si el mensaje necesita una *"y"*, son dos commits.
+2. **Di *por qué* y enlaza la issue**: el diff dice *qué*; el mensaje lleva la intención y `refs #N`.
+3. **Añade archivos por su nombre**: `git add .` cuela secretos y carpetas `target/` en el historial.
+4. **Haz `pull` y `push` a menudo**: reduce el tamaño de futuros conflictos.
+5. **Acuerda el formato** (`.editorconfig`): un reformateo distinto convierte 2 líneas en un diff de 400.
+6. **Nunca subas archivos generados** y conoce tu herramienta de merge antes de necesitarla.
+
+## 2. Qué almacena Git: Snapshots, no deltas
+
+Creado en **2005** para el kernel de Linux (tras retirarse la licencia de BitKeeper), Git está diseñado para velocidad, desarrollo no lineal con miles de ramas paralelas y proyectos enormes.
+
+A diferencia de sistemas antiguos (archivo + lista de cambios), **Git almacena en cada commit un *snapshot* completo del árbol de archivos** (los archivos sin cambios simplemente se vuelven a referenciar). Usa tres objetos internos:
+- **Blob**: contenido de un archivo.
+- **Tree**: listado de directorio que apunta a blobs y otros trees.
+- **Commit**: apunta a un *tree*, a su(s) commit(s) padre(s), al autor y al mensaje.
+
+Cada objeto se identifica por el **SHA-1 de su contenido**. Consecuencias clave: (1) el historial es un grafo acíclico donde no puedes cambiar el pasado sin cambiar todos los hashes posteriores, (2) crear una rama cuesta escribir **41 bytes** (un hash), y (3) `HEAD` es el puntero a la rama actual.
+
+### Identidad inicial y ayuda
+
+```bash
+git config --global user.name "Tu Nombre"
+git config --global user.email tu.nombre@udc.es
+git config --global core.editor nano
+git config --global merge.tool meld
+git config --list
+```
+
+Las capas son `--system`, `--global` y `.git/config` del repositorio (gana la más específica). Usa tu correo real universitario porque el seguimiento individual se lee del historial. Manual integrado: `git help <cmd>`, `git <cmd> --help` o `man git-<cmd>`. Todo el repositorio vive dentro de `.git/` (`git init` la crea; `git clone <url>` la copia entera).
+
+## 3. El Ciclo Diario: Tres Estados, Diffs y Mensajes
+
+```mermaid
+flowchart LR
+    UT["Untracked"] -->|"git add"| ST["Staged (Index)"]
+    UM["Unmodified"] -->|"Editar archivo"| MOD["Modified"]
+    MOD -->|"git add"| ST
+    ST -->|"git commit"| UM
+```
+
+El **staging area (index)** permite componer el siguiente commit archivo a archivo o bloque a bloque (`git add -p`) cuando arreglaste dos cosas a la vez.
+
+| Comando | Efecto |
+| --- | --- |
+| `git add <archivo>` | Pasa un archivo *untracked* o cambios de uno *tracked* al *index*. |
+| `git add -p` | Añade cambios trozo (*hunk*) a trozo. |
+| `git rm <archivo>` | Borra del disco y del repositorio. |
+| `git rm --cached <archivo>` | Deja de seguirlo en Git, pero **lo mantiene en disco**. |
+| `git mv <a> <b>` | Equivalente a `mv` + `git rm a` + `git add b`. |
+| `git clean -n` / `-f` | Lista / borra archivos *untracked* (siempre `-n` primero: **no tiene undo**). |
+
+**Sutileza**: `git add` guarda la versión del archivo en ese instante; si lo vuelves a editar antes de hacer commit, `git status` lo mostrará a la vez como *staged* y *modified*.
+
+### `.gitignore` y secretos
+
+`.gitignore` se sube al repositorio y excluye tres familias: **generados** (`*.class`, `build/`, `target/`), **estado local del IDE/rutas** y **secretos** (`.env`, claves, tokens).
+
+:::caution[Si un secreto llega al repositorio]
+Aunque lo borres en el commit siguiente, **sigue publicado en el historial** de cada clon. La única solución es **rotar la credencial**.
+:::
+
+### Leer un `git diff` y escribir mensajes de commit
+
+- `git diff`: cambios no *staged*; `git diff --staged`: lo que irá al próximo commit (el *code review* más barato); `git diff <rev> [<path>]`: contra una revisión. En la cabecera, `---` es la versión antigua, `+++` la nueva y `@@ -7,5 +7,5 @@` indica las líneas del bloque.
+- `git commit` abre el editor con la plantilla y la lista exacta de cambios a firmar (`git commit -a -m "..."` incluye todos los *tracked* modificados, pero facilita subir cosas sin querer).
+- **Anatomía del mensaje**: línea de asunto corta (~50 caracteres en imperativo: *fix the timeout*), línea en blanco, cuerpo explicando *por qué* y alternativas descartadas, y pie para el tracker (`refs #42`, `closes #42`).
+- **Conventional Commits** (`<type>[scope]: <description>`): `fix:` (*patch*), `feat:` (*minor*), `BREAKING CHANGE:` / `feat!:` (*major*), además de `docs`, `test`, `refactor`, `ci`, `build`, `perf`, `chore`. Permite que la pipeline calcule versiones y *changelogs* automáticamente.
+
+## 4. Historial, `git bisect` y Deshacer Cambios
+
+| Comando | Qué muestra |
+| --- | --- |
+| `git log` / `-n 5` | Commits más recientes primero (hash, autor, fecha, mensaje). |
+| `git log -p` / `--stat` | Cada commit con su diff / estadísticas de líneas por archivo. |
+| `git log --graph --oneline` | Topología de ramas en ASCII. |
+| `git log -S "texto"` | Busca en qué commit se añadió o eliminó exactamente esa cadena. |
+
+**`git bisect`**: búsqueda binaria sobre el historial (400 commits $\approx 9$ pasos) para hallar el commit que rompió algo (solo funciona bien con commits pequeños que compilan):
+
+```bash
+git bisect start
+git bisect bad            # el actual falla
+git bisect good v1.2      # este tag funcionaba
+# manual: git bisect good | git bisect bad
+# automático (exit 0 = good):
+git bisect run ./test.sh
+git bisect reset
+```
+
+### Deshacer: local frente a ya publicado
+
+- **Aún en local**: `git commit --amend` (añade archivos olvidados o corrige el último mensaje reescribiendo el commit) y `git reset`.
+- **Ya publicado (`push`)**: **`git revert <rev>`** crea un **nuevo commit** que deshace el cambio sin reescribir el historial compartido (requiere árbol limpio).
+- **Sacar del index**: `git reset HEAD <archivo>`.
+- **Descartar cambios no guardados**: `git checkout -- <archivo>` (**peligroso**: sin confirmación ni undo).
+
+#### Los tres modos de `git reset [modo] HEAD~1`
+
+| Modo | Mueve `HEAD` | Resetea Index | Resetea directorio de trabajo | Uso típico |
+| --- | --- | --- | --- | --- |
+| `--soft` | Sí | No | No | Reescribir mensaje o dividir el último commit. |
+| `--mixed` (defecto) | Sí | Sí | No | Reorganizar qué entra en el commit. |
+| `--hard` | Sí | Sí | **Sí (borra cambios)** | Solo con certeza absoluta y nunca en rama compartida. |
+
+## 5. Remotos, Tags, Ramas, Merge y Rebase
+
+- **Remotos**: `git remote -v`, `git remote add upstream <url>`, `git remote show origin`. `git fetch` descarga commits sin tocar tus archivos (`origin/main` es la memoria local de dónde estaba `main` en el servidor); `git pull` = `fetch` + `merge` (si tienes cambios locales usa `git stash`, `git pull`, `git stash pop`).
+- **Tags**: a diferencia de una rama, un **tag** no se mueve (nombra una release). `git tag -a v0.1alpha -m "..." [hash]`, `git show v0.1alpha`. **`git push` normal no sube tags**: usa `git push origin v0.1alpha` o `git push origin --tags`.
+- **Ramas remotas**: publicar (`git push origin local:remota`), seguir (`git checkout --track origin/remota` o `git checkout -b local origin/remota`), borrar en remoto (`git push origin :remota`), borrar en local (`git branch -d` / `-D`).
+
+### Merging y Conflictos
+
+- **Fast-forward**: si la rama destino no avanzó, Git solo mueve el puntero (algunos equipos usan `git merge --no-ff` para conservar un *merge commit* visible).
+- **Three-way merge**: si ambas ramas divergieron, Git usa el ancestro común y crea un **merge commit** con dos padres.
+- **Conflictos**: no es un error, sino Git negándose a adivinar cuando dos personas tocaron las mismas líneas. Resolución: (1) `git status` lista archivos en conflicto, (2) editar marcadores o usar `git mergetool`, (3) `git add <archivo>` marca como resuelto, (4) `git commit` cierra el merge.
+
+### Estrategias de ramificación y reglas del curso
+
+| Estrategia | Una rama por... | Qué vigilar |
+| --- | --- | --- |
+| **Release** | Versión en preparación | Mantener dos líneas; arreglos aplicados solo en una. |
+| **Feature** | Funcionalidad en desarrollo | Ramas largas que divergen mucho del tronco. |
+| **Task** | Issue del tracker | Lleva la clave de la issue en el nombre. |
+| **Hotfix** | Emergencia (desde tag) | Acordarse de fusionarla de vuelta en todas las líneas. |
+
+- **Git-flow** (Driessen, 2010): 5 tipos de rama (`main`, `develop`, `feature`, `release`, `hotfix`) para soportar varias versiones publicadas en paralelo. En **2020** el propio Driessen recomendó flujos más simples si haces entrega continua.
+- **Trunk-based development**: todo el equipo parte de un único tronco (`main`) con ramas de horas o 1–2 días e integración diaria (ocultando trabajo inacabado tras **feature flags**). DORA muestra mejor velocidad y estabilidad con $\le 3$ ramas activas y merges diarios.
+- **Flujo del curso (GitLab Flow)**:
+  - `main` protegido (nadie hace push directo), siempre desplegable y cerrado por iteración con tag anotado (`v1.0.0`, `v2.0.0`...).
+  - Una rama por issue, vida máxima **2 días**, sin borrar tras fusionar (se leen al evaluar).
+  - Nomenclatura `<type>/<issue>-<short-description>`: `feat/42-trip-sharing`, `fix/57-login-timeout`, `refactor/61-...`, `test/64-...`, `docs/70-...`, `chore/72-...`.
+  - **Merge Request** abierta pronto (como *draft* si aún no está lista), fusionada solo con pipeline verde + 1 aprobación y **squash on merge** (1 issue = 1 commit en `main`). Todos revisan y son revisados.
+
+```bash
+git checkout main && git pull
+git checkout -b feat/42-trip-sharing
+git add src/.../Trip.java
+git commit -m "feat(trips): share a trip with a friend
+
+A trip can be shared with another user now. refs #42"
+git push -u origin feat/42-trip-sharing
+# En GitLab: abrir MR -> pipeline verde -> revisión -> fixes en nuevos commits -> squash-merge
+```
+
+### Rebasing y Anti-patrones
+
+- `git rebase master` reaplica tus commits sobre otra rama creando una historia lineal (**con nuevos hashes**). `git rebase --onto master server client` mueve solo los commits propios de `client`. **Regla absoluta**: **nunca hagas rebase de commits ya subidos a una rama compartida**.
+- **Cómo empeorar la vida de todos**: subir archivos regenerables, configuración personal o secretos, binarios grandes (se quedan en cada clon para siempre), `reset --hard` o `checkout` sobre un archivo sin guardar antes, `git clean` sin `-n`, `pull/fetch` con argumentos que no entiendes, y reescribir historial público.
+
+## 6. Revisión de Código (*Merge Request*) y Apéndice
+
+- **Autor**: lee todo tu diff antes de pedir revisión (elimina trazas, comentarios y cambios fuera de alcance; comenta tus propias decisiones dudosas; pide revisión a quien conozca mejor esa área).
+- **Evidencia (estudio en Cisco)**: revisar **200–400 líneas** por vez, a menos de **500 líneas/hora** y no más de **60 minutos** detecta el **70–90 %** de defectos. Una MR de 2.000 líneas no se revisa, se aprueba a ciegas.
+- **Revisor**: evalúa arquitectura, separación de responsabilidades, pruebas, casos límite, manejo de errores y seguridad (autenticación, sesiones, datos, criptografía), nunca preferencias personales. Nunca apruebes con pipeline roja.
+- **Comunicación**: pregunta en lugar de exigir, distingue bloqueantes de preferencias, evita *"mío/tuyo"*, habla del código (no de la persona), responde cada comentario, sube correcciones como **commits nuevos** (el *squash* va al final) y si un hilo pasa de 3 rondas, hablad y resumid.
+
+### Apéndice: Alias útiles y `git reflog`
+
+- Alias habituales: `git config --global alias.co checkout`, `alias.br branch`, `alias.ci commit`, `alias.st status`, `alias.unstage 'reset HEAD --'`, `alias.last 'log -1 HEAD'`.
+- Autocompletado y rama en el prompt: `source ~/.git-completion.bash`.
+- **`git reflog`**: registra todo lo que `HEAD` apuntó recientemente; permite recuperar commits que creías borrados tras un `reset`.
+
+## Resumen rápido para repasar
+
+- Git guarda **snapshots** (blobs, trees, commits) identificados por SHA-1; ramas son punteros de 41 bytes y tags son fijos.
+- **Deshacer**: `amend` y `reset` (`--soft`, `--mixed`, `--hard`) solo en local; `git revert` en público.
+- **`git bisect`** halla el commit culpable en $O(\log n)$ pasos; **`git log -S`** busca cuándo apareció/desapareció una cadena.
+- **Flujo del curso**: `main` protegido + ramas `<type>/<issue>-<desc>` ($\le 2$ días) + MR con pipeline verde + *squash on merge* + tag anotado por iteración.
+- **Code Review**: 200–400 líneas, $\lt 500$ líneas/h, $\le 60$ min.
+
+<ShowcaseProfile
+  entries={[
+    {
+      name: 'Xabi',
+      picture: 'https://avatars.githubusercontent.com/u/114141049?v=4',
+      href: 'https://github.com/Xabiguitian',
+      description: '© 2026 licensed under CC BY 4.0',
+    },
+  ]}
+/>

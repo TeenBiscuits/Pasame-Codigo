@@ -1,0 +1,208 @@
+---
+title: "Tema 1: Entornos de Desarrollo Integrados (IDEs)"
+description: VS Code y soporte Java, modelo semántico frente a texto plano, instalación, navegación avanzada, snippets y postfix snippets, refactorización, depuración, testing, configuración compartida y GitLab Workflow.
+---
+
+import { ShowcaseProfile } from 'starlight-showcases';
+
+> Un IDE no trata tu programa como texto plano: lo parsea, mantiene un modelo semántico en memoria y construye sobre él la navegación, la refactorización, la compilación en vivo y la depuración.
+
+## 1. Qué es un IDE y panorama actual
+
+La diferencia fundamental frente a un editor de texto plano es el **modelo en memoria**: un editor de texto renombra una palabra; un IDE renombra un método y acierta en **todas sus llamadas** (incluyendo las que habías olvidado) sin tocar comentarios ni variables homónimas.
+
+### Las cuatro propiedades nucleares de un IDE
+
+1. **Edición consciente del lenguaje**: conoce clases, métodos y ámbitos.
+2. **Modelo de proyecto**: gestiona carpetas de fuentes, *classpath* y dependencias.
+3. **Compilación integrada**: señala errores mientras escribes, sin lanzar un comando.
+4. **Ejecución paso a paso**: depurador conectado al proceso en ejecución.
+
+A partir de ese mismo modelo se integran asistentes, control de versiones, *issue tracking*, refactorización, ejecución de tests y análisis estático.
+
+### Por qué compensa — y qué oculta
+
+- **Lectura**: se lee mucho más código del que se escribe; navegación, jerarquías de llamadas y *Go to Definition* hacen abordables sistemas de 200.000 líneas.
+- **Ciclo de feedback corto**: la compilación en segundo plano sustituye el ciclo compilar–ejecutar–leer traza por un subrayado rojo en vivo.
+- **Cambios mecánicos seguros**: renombrar, extraer método o cambiar firma se aplican en todo el proyecto y se revisa el diff.
+- **Depuración real**: reemplaza al clásico `System.out.println("llega aquí")`.
+
+:::caution[La trampa cómoda del IDE]
+Un IDE compila y ejecuta el proyecto a su manera. **Si el build solo funciona dentro del IDE, no funciona.** Un proyecto debe poder construirse desde línea de comandos (Tema 4) en una máquina que nunca haya visto tu editor.
+:::
+
+### Panorama actual (Stack Overflow 2025, 26.143 respuestas)
+
+- **Editor-first extensibles**: **Visual Studio Code** (75,9 %), Neovim, Emacs.
+- **Language-first pesados**: Visual Studio (29,0 %), IntelliJ IDEA (27,1 %), Eclipse, NetBeans, Xcode (Notepad++ 27,4 %, Vim 24,3 %).
+- **AI-first**: Cursor (17,9 %), Windsurf (ambos son *forks* de VS Code, así que todo lo visto aquí aplica también).
+
+## 2. Visual Studio Code y Soporte Java
+
+Anunciado en 2015 por Microsoft (código fuente bajo MIT, construido en **Electron**), VS Code tiene un núcleo ligero y delega soporte de lenguajes, depuración, testing y VCS en **extensiones**. Por ello, al instalar "soporte Java" instalas un programa externo (servidor de lenguaje) con el que el editor se comunica; la mitad de problemas habituales vienen de que ese servidor no arranque.
+
+### Instalación en Debian/Ubuntu
+
+Instalar un `.deb` suelto (`sudo apt install ./<file>.deb`) **no configura actualizaciones automáticas**. La vía recomendada es añadir la clave GPG y el repositorio oficial:
+
+```bash
+sudo apt-get install wget gpg
+wget -qO- https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor > packages.microsoft.gpg
+sudo install -D -o root -g root -m 644 packages.microsoft.gpg /etc/apt/keyrings/packages.microsoft.gpg
+echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" | sudo tee /etc/apt/sources.list.d/vscode.list
+sudo apt update && sudo apt install code
+```
+
+### Interfaz, Workspaces, Ajustes y Perfiles
+
+- **Cuatro barras y cinco zonas**: *Activity Bar* (izquierda), *Sidebars* primaria y secundaria (alojan *views* como Explorer, Java Projects o Source Control), *Editor Group* (editores en pestañas lado a lado), *Panel* inferior (Terminal, Output, Debug Console, Problems) y *Status Bar* (izquierda: rama, problemas, sync; derecha: lenguaje, codificación, indentación). **Lee la barra de estado antes de preguntar por qué falla algo.**
+- **Paleta de comandos (`Ctrl+Shift+P` / `F1`)**: como toda la interfaz es reordenable, la paleta evita depender de la posición de los menús.
+- **Workspaces y niveles de ajustes**: un *workspace* multi-raíz (`.code-workspace`, versionable) abre *frontend* y *backend* en la misma ventana con una sola búsqueda, terminal y depuración. Los ajustes tienen tres capas: **User** (tu máquina), **Workspace** (este proyecto, **subido al repo**) y **Folder**.
+- **Perfiles (*Profiles*)**: agrupan ajustes, extensiones y diseño para cambiar de trabajo (Java frente a React) sin desinstalar nada. Existen *partial profiles* (sobrescriben solo una parte y heredan el resto) y se exportan/importan para compartir entre equipo o máquinas.
+
+### Qué instala el soporte Java
+
+La plantilla **Java General** instala el **Extension Pack for Java** (6 extensiones):
+
+| Extensión | Qué aporta |
+| --- | --- |
+| **Language Support for Java (Red Hat)** | Servidor de lenguaje: errores en vivo, autocompletado, refactorización. |
+| **Debugger for Java** | Breakpoints, *stepping*, variables. |
+| **Test Runner for Java** | Ejecutar y depurar JUnit / TestNG. |
+| **Maven for Java** | Ejecutar ciclos/metas de Maven desde el editor. |
+| **Project Manager for Java** | Modelo de proyecto y vista *Java Projects* (jerárquica o **plana**, más cómoda con muchos paquetes). |
+| **IntelliCode** | Completado ordenado por modelo entrenado en código público. |
+
+- **Vista Problems (`Ctrl+Shift+M`)**: todos los errores, warnings e hints del workspace agrupados por archivo y filtrables por tipo, texto, **fuente** (p. ej. SonarLint) o *globs*. Dejarla a cero es una práctica de ingeniería.
+- **Javadoc**: visible al pasar el cursor o fijado en panel con **Docs View** (el Javadoc es lo que lee tu compañero justo antes de llamar a tu método).
+
+## 3. Lectura y Navegación de Código
+
+| Qué buscas | Acción | Atajo |
+| --- | --- | --- |
+| Dónde está definido | *Go to Definition* | `F12` |
+| Ver definición sin perder tu sitio | *Peek Definition* | `Ctrl+Shift+F10` |
+| Qué clase concreta implementa | *Go to Super Implementation* | Hover + clic |
+| Quién llama a este método | *Call Hierarchy* | Clic derecho / Peek |
+| Símbolo en todo el proyecto | *Workspace symbol search* | `Ctrl+T` |
+| Símbolo en este archivo | *Quick Open* + `@` | `Ctrl+P` luego `@` |
+| Estructura del archivo actual | Vista *Outline* | Sidebar |
+
+### Navegación en Spring Boot
+
+En Spring Boot la estructura vive en anotaciones; **Spring Boot Tools** amplía `Ctrl+T` con cuatro prefijos:
+- `@/`: todos los *request mappings* (ruta, método HTTP y ubicación).
+- `@+`: todos los *beans* (nombre, tipo y origen).
+- `@>`: todas las funciones y sus prototipos.
+- `@`: todas las anotaciones Spring del proyecto.
+
+## 4. Escritura Rápida, Snippets y Refactorización
+
+### Cuatro mecanismos de asistencia
+
+1. **IntelliSense** (`Ctrl+Space` / `Ctrl+Shift+Space` para parámetros): completado semántico.
+2. **Quick Fixes (`Ctrl+.`)**: hábito esencial ante cualquier subrayado rojo (importar, capturar excepción, crear método).
+3. **Snippets y Postfix Snippets**: plantillas con tabuladores (*tab stops*).
+4. **Source Actions**: generar constructores, *getters/setters*, `toString()`, sobrescribir/implementar métodos, métodos delegados, organizar *imports* y **`equals()` / `hashCode()`** (escritos a mano son fuente clásica de bugs en `HashMap`; generados son consistentes y regenerables).
+
+#### Apéndice: Java Snippets y Postfix Snippets
+
+| Prefijo (`Tab`) | Genera | Prefijo (`Tab`) | Genera |
+| --- | --- | --- | --- |
+| `main` / `psvm` | `public static void main` | `ctor` | Constructor público |
+| `sout` / `sysout` | `System.out.println()` | `serr` / `syserr` | `System.err.println()` |
+| `soutm` / `systrace` | Imprime método actual | `fori` | `for` indexado sobre array |
+| `iter` / `foreach` | `for` mejorado (*Iterable*) | `dowhile` / `while` | Bucles `do-while` / `while` |
+| `if` / `ifelse` | Condicional `if` / `if-else` | `ifnull` / `ifnotnull` | Comprobación de `null` |
+| `try_catch` | Bloque `try/catch` | `try_resources` | `try-with-resources` |
+| `private_method` | Método privado (y `public_`, `protected_`, `*_static_`) | `prf` | Campo privado (`private`) |
+
+**Postfix snippets** (escribes primero la expresión y luego `.sufijo`, p. ej. `items.fori` o `value.var`): `.cast`, `.else`, `.for`, `.fori`, `.forr`, `.if`, `.null`, `.nnull`, `.sysout`, `.throw`, `.var`, `.while`.
+
+### Refactorización (`Ctrl+Shift+R` / `F2`)
+
+Cambio estructural de todo el proyecto que **no altera el comportamiento**:
+
+| Familia | Acciones |
+| --- | --- |
+| **Dar nombre** | Extraer a variable local, campo, constante o método (*si no sabes nombrarlo, hace más de una cosa*). |
+| **Quitar nombre** | *Inline* variable local, constante o método. |
+| **Mover** | Clase a otro paquete, método a otra clase, clase interna a nuevo archivo. |
+| **Renombrar (`F2`)** | Actualiza todas las referencias reales en todos los archivos. |
+| **Cambiar forma** | Clase anónima $\leftrightarrow$ lambda, `for` $\rightarrow$ *enhanced for*, *static import*. |
+| **Invertir** | Invertir condición o variable booleana. |
+
+:::caution[Refactoriza y haz commit aparte]
+**Nunca mezcles una refactorización con un cambio de comportamiento en el mismo commit**: el diff se vuelve ilegible. Un commit renombra; otro commit corrige. Y recuerda: refactorizar sin suite de tests es simplemente editar con fe.
+:::
+
+### Atajos de teclado clave (Linux/Windows)
+
+- **Edición y multicursor**: `Alt+Click` (o `Ctrl+Click` según `editor.multiCursorModifier`), `Shift+Alt+↑/↓`, `Ctrl+D` (siguiente coincidencia), `Ctrl+Shift+L` (todas las coincidencias), `Shift+Alt+→/←` (expandir/contraer selección), `Ctrl+/` (comentar línea), `Ctrl+Shift+I` (formatear documento).
+- **Navegación**: `Ctrl+P` (ir a archivo), `Ctrl+G` (ir a línea), `Ctrl+Alt+-` / `Ctrl+Shift+-` (atrás/adelante), `Shift+F12` (ver referencias), `F8` / `Shift+F8` (siguiente/anterior error).
+- **Terminal integrado**: `` Ctrl+` `` (mostrar/ocultar), `` Ctrl+Shift+` `` (nuevo terminal).
+
+## 5. Depuración (*Debugging*) y Testing
+
+Las 6 etapas del debugging (*1. Eso no puede pasar $\rightarrow$ 2. En mi máquina no pasa $\rightarrow$ 3. No debería pasar $\rightarrow$ 4. ¿Por qué pasa? $\rightarrow$ 5. Ah, ya veo $\rightarrow$ 6. ¿Cómo funcionó esto alguna vez?*) muestran que un depurador te lleva a la etapa 4 en minutos observando el programa en lugar de discutir con él.
+
+### Los 5 tipos de Breakpoint
+
+| Tipo | Cuándo se detiene | Caso de uso |
+| --- | --- | --- |
+| **Line** | Al alcanzar la línea. | Uso habitual (`F9` o clic en margen). |
+| **Conditional** | En la línea **y** si la expresión es cierta. | Depurar la iteración 4.000 de un bucle. |
+| **Data** | Cuando cambia el valor de una variable. | Saber *quién* modificó un campo (activado desde *Variables* en sesión). |
+| **Logpoint** | **Nunca para**: imprime mensaje con `{expresiones}`. | Sustituye `println` sin editar, recompilar ni arriesgar un commit sucio. |
+| **Triggered** | Solo tras haber saltado otro breakpoint previo. | Aislar errores dependientes de una ruta previa. |
+
+### Stepping, inspección, HCR y depuración remota
+
+- **4 teclas**: `F5` (*Continue*), `F10` (*Step over*, **opción por defecto**), `F11` (*Step into*, entra en la llamada) y `Shift+F11` (*Step out*, escapa del método actual).
+- **Vistas en pausa**: **Variables** (permite editar valores en vivo), **Watch** (`list.size()`, `a.equals(b)`), **Call Stack** (con *Restart Frame* para reejecutar un *frame*) y **Debug Console** (intérprete vivo en el ámbito actual).
+- **Hot Code Replace (HCR)**: envía una clase modificada a una JVM en ejecución sin reiniciar (cambia cuerpos de métodos sin perder el estado reproducido); añadir/quitar métodos o campos suele exigir reiniciar.
+- **Depurar fuera del editor** (mismo protocolo JDWP/CDP en 3 escenarios):
+  1. **Servidor de aplicaciones**: *Spring Boot Dashboard* o *Community Server Connectors* (Tomcat, Karaf).
+  2. **Navegador (React)**: `launch.json` apuntando al puerto del dev server de Chrome + Vite HMR.
+  3. **Contenedor Docker**: exponer puerto `5005` y arrancar la JVM con `-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005`.
+- **Testing desde el editor**: *Test Explorer* (icono del matraz) descubre JUnit/TestNG (o Vitest/Mocha/pytest con sus extensiones), ejecuta, muestra cobertura por línea y permite **depurar el test que falla** en lugar de arrancar toda la app.
+
+## 6. Configuración del Equipo, Extensiones y Control de Versiones
+
+### Configuración compartida en el repositorio
+
+Evita diffs de 400 líneas por tabuladores distintos subiendo cuatro archivos en `.vscode/` más `.editorconfig`:
+- `.vscode/settings.json`: formato, indentación, *format on save*.
+- `.vscode/extensions.json`: extensiones esperadas del proyecto (`Extension Pack for Java`, `Spring Boot Extension Pack`, `ES7+ React/Redux snippets`, `GitLab Workflow`, `SonarLint`, `Docker`, `Vitest`, `TODO Tree`).
+- `.vscode/launch.json`: cómo ejecutar y depurar (`F5` igual para todo el equipo).
+- `.vscode/tasks.json`: tareas del proyecto a un atajo.
+- `.editorconfig`: reglas básicas para editores distintos de VS Code.
+
+### Open Source frente a Propietario en VS Code
+
+El código fuente (`github.com/microsoft/vscode`) es MIT, pero el binario oficial de Microsoft añade marca, telemetría y piezas propietarias. **VSCodium** compila el mismo código sin ellas y usa el registro **Open VSX** (Eclipse Foundation) porque la licencia del Marketplace oficial lo restringe a productos Microsoft. En junio de 2025 Microsoft liberó bajo MIT *GitHub Copilot Chat* (manteniendo cerradas las completaciones *inline*).
+
+### Historial local vs. Git y GitLab Workflow
+
+- **Timeline** (en Explorer): historial **local** de cada guardado en tu máquina (red de seguridad de pocos días). **Source Control**: **Git** (cambios, *staged*, *merge*, rama en la barra de estado). **Solo un commit hace que un cambio exista para el equipo.**
+- **GitLab Workflow**: integra en el sidebar *issues*, *merge requests*, estado de *pipelines*, logs en pestaña del editor, hallazgos de seguridad y **validación local de `.gitlab-ci.yml`** con autocompletado de variables.
+- **Comandos mínimos**: `git clone <url>`, `git status`, `git add <file>`, `git commit -m "..."`, `git pull`, `git push`.
+
+## Resumen rápido para repasar
+
+- Un IDE mantiene un **modelo semántico**; el build nunca debe depender solo del IDE.
+- **5 Breakpoints**: Line, Conditional, Data, Logpoint (sin parar) y Triggered.
+- **Stepping**: `F10` por defecto; `Shift+F11` para salir; **Hot Code Replace** actualiza cuerpos de métodos en vivo.
+- **Spring Boot (`Ctrl+T`)**: `@/` rutas HTTP, `@+` beans, `@>` funciones, `@` anotaciones.
+- **Equipo**: `.vscode/{settings,extensions,launch,tasks}.json` + `.editorconfig` versionados en Git.
+
+<ShowcaseProfile
+  entries={[
+    {
+      name: 'Xabi',
+      picture: 'https://avatars.githubusercontent.com/u/114141049?v=4',
+      href: 'https://github.com/Xabiguitian',
+      description: '© 2026 licensed under CC BY 4.0',
+    },
+  ]}
+/>
